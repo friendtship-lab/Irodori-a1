@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Irodori A1" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Irodori A1 — Latihan Kotoba</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #ccfbf1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    header .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .romaji-btn, .install-btn {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .romaji-btn.on {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .install-btn {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+      display: none;
+    }
+    .install-btn.show { display: inline-block; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat .val { font-size: 1.15rem; font-weight: 800; }
+    .stat .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      text-align: center;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .audio-btn {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .prompt-kana {
+      font-size: 2.05rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 8px 0 4px;
+      word-break: break-word;
+    }
+    .prompt-romaji {
+      font-size: 1.02rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .prompt-romaji.hidden { display: none; }
+    .prompt-id {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      line-height: 1.4;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .opt.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 700;
+    }
+    .opt.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+    .type-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .type-row input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 1.08rem;
+      outline: none;
+    }
+    .type-row input:focus { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: #14532d; }
+    .feedback.err { background: var(--danger-bg); color: #7f1d1d; }
+    .next-btn {
+      margin-top: 14px;
+      width: 100%;
+      display: none;
+    }
+    .next-btn.show { display: block; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 2px 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      text-decoration: underline;
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    .link-btn.danger { color: var(--danger); }
+    .empty-box {
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Irodori A1 Kotoba</h1>
+        <div class="sub">1.107 kosakata • Bab 1–18 • PWA Offline</div>
+      </div>
+      <div class="header-actions">
+        <button id="btnInstall" class="install-btn" type="button">📲 Install</button>
+        <button id="toggleRomaji" class="romaji-btn" type="button">Romaji: OFF</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <select id="lessonSelect" aria-label="Pilih Bab">
+        <option value="all">Semua Bab (1–18)</option>
+      </select>
+    </div>
+
+    <div class="tabs">
+      <button id="tabMcq" class="tab active" type="button">Pilihan Ganda</button>
+      <button id="tabType" class="tab" type="button">Ketik Kana</button>
+      <button id="tabWrong" class="tab" type="button">Ulangi Salah (<span id="wrongTabCount">0</span>)</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="val" id="statCorrect">0</div><div class="lbl">Benar</div></div>
+      <div class="stat"><div class="val" id="statWrong">0</div><div class="lbl">Salah</div></div>
+      <div class="stat"><div class="val" id="statMastered">0</div><div class="lbl">Dikuasai</div></div>
+      <div class="stat"><div class="val" id="statPool">1107</div><div class="lbl">Soal</div></div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="meta">
+        <span class="badge" id="cardBadge">Bab 1</span>
+        <button class="audio-btn" id="btnAudio" type="button">🔊 Dengarkan</button>
+      </div>
+      <div id="promptArea"></div>
+      <div id="mcqArea" class="options"></div>
+      <div id="typeArea" class="type-row" style="display:none;">
+        <input id="kanaInput" type="text" placeholder="Ketik hiragana / katakana..." autocomplete="off" />
+        <button id="btnCheck" class="btn-primary" type="button">Cek</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <button id="btnNext" class="btn-primary next-btn" type="button">Soal Berikutnya →</button>
+    </div>
+
+    <div class="footer">
+      <span id="saveStatus">Progres tersimpan otomatis</span>
+      <div>
+        <button id="btnExport" class="link-btn" type="button">Cadangkan</button>
+        <button id="btnImport" class="link-btn" type="button">Pulihkan</button>
+        <button id="btnReset" class="link-btn danger" type="button">Reset</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VOCAB = [{"lesson": 1, "kana": "おはよう（ございます）", "meaning_id": "Selamat pagi"}, {"lesson": 1, "kana": "こんにちは", "meaning_id": "Selamat siang"}, {"lesson": 1, "kana": "こんばんは", "meaning_id": "Selamat malam"}, {"lesson": 1, "kana": "じゃあ、また", "meaning_id": "Sampai jumpa lagi"}, {"lesson": 1, "kana": "おやすみ（なさい）", "meaning_id": "Selamat tidur / malam"}, {"lesson": 1, "kana": "しつれいします", "meaning_id": "Permisi / saya pamit"}, {"lesson": 1, "kana": "おつかれさま（でした）", "meaning_id": "Terima kasih atas kerja kerasnya / sampai jumpa"}, {"lesson": 1, "kana": "これ", "meaning_id": "Ini"}, {"lesson": 1, "kana": "あめ", "meaning_id": "Permen"}, {"lesson": 1, "kana": "プレゼント", "meaning_id": "Hadiah"}, {"lesson": 1, "kana": "ありがとうございます", "meaning_id": "Terima kasih"}, {"lesson": 1, "kana": "すみません", "meaning_id": "Terima kasih (maaf merepotkan)"}, {"lesson": 1, "kana": "（どうも）ありがとう", "meaning_id": "Terima kasih banyak"}, {"lesson": 1, "kana": "どうも", "meaning_id": "Terima kasih / makasih"}, {"lesson": 1, "kana": "おとしましたよ", "meaning_id": "Ini jatuh, lho"}, {"lesson": 1, "kana": "どうぞ", "meaning_id": "Silakan"}, {"lesson": 1, "kana": "いいえ", "meaning_id": "Sama-sama / tidak"}, {"lesson": 1, "kana": "わあ", "meaning_id": "Wah! (ekspresi terkejut)"}, {"lesson": 1, "kana": "すみません", "meaning_id": "Maaf"}, {"lesson": 1, "kana": "ごめん", "meaning_id": "Maaf (kasual)"}, {"lesson": 1, "kana": "いたい！", "meaning_id": "Aduh! / sakit!"}, {"lesson": 1, "kana": "おめでとうございます", "meaning_id": "Selamat"}, {"lesson": 1, "kana": "わかりました", "meaning_id": "Saya mengerti"}, {"lesson": 2, "kana": "よく", "meaning_id": "Dengan baik / (tidak) begitu"}, {"lesson": 2, "kana": "もういちど", "meaning_id": "Sekali lagi"}, {"lesson": 2, "kana": "もうすこし", "meaning_id": "Sedikit lagi"}, {"lesson": 2, "kana": "ゆっくり", "meaning_id": "Perlahan"}, {"lesson": 2, "kana": "ざいりゅうカード", "meaning_id": "Kartu izin tinggal (Zairyu Card)"}, {"lesson": 2, "kana": "ここ", "meaning_id": "Di sini"}, {"lesson": 2, "kana": "なまえ", "meaning_id": "Nama"}, {"lesson": 2, "kana": "へや", "meaning_id": "Kamar / ruangan"}, {"lesson": 2, "kana": "わかりません", "meaning_id": "Saya tidak mengerti"}, {"lesson": 2, "kana": "おねがいします", "meaning_id": "Tolong / mohon"}, {"lesson": 2, "kana": "いってください", "meaning_id": "Tolong katakan ~"}, {"lesson": 2, "kana": "みせてください", "meaning_id": "Tolong perlihatkan ~"}, {"lesson": 2, "kana": "かいてください", "meaning_id": "Tolong tulis ~"}, {"lesson": 2, "kana": "わかりました", "meaning_id": "Saya mengerti"}, {"lesson": 2, "kana": "ゼロ", "meaning_id": "Nol (0)"}, {"lesson": 2, "kana": "いち", "meaning_id": "Satu (1)"}, {"lesson": 2, "kana": "に", "meaning_id": "Dua (2)"}, {"lesson": 2, "kana": "さん", "meaning_id": "Tiga (3)"}, {"lesson": 2, "kana": "よん", "meaning_id": "Empat (4)"}, {"lesson": 2, "kana": "ご", "meaning_id": "Lima (5)"}, {"lesson": 2, "kana": "ろく", "meaning_id": "Enam (6)"}, {"lesson": 2, "kana": "なな", "meaning_id": "Tujuh (7)"}, {"lesson": 2, "kana": "はち", "meaning_id": "Delapan (8)"}, {"lesson": 2, "kana": "きゅう", "meaning_id": "Sembilan (9)"}, {"lesson": 2, "kana": "じゅう", "meaning_id": "Sepuluh (10)"}, {"lesson": 2, "kana": "にほんご", "meaning_id": "Bahasa Jepang"}, {"lesson": 2, "kana": "えいご", "meaning_id": "Bahasa Inggris"}, {"lesson": 2, "kana": "ちゅうごくご", "meaning_id": "Bahasa Mandarin"}, {"lesson": 2, "kana": "インドネシアご", "meaning_id": "Bahasa Indonesia"}, {"lesson": 2, "kana": "はい", "meaning_id": "Ya"}, {"lesson": 2, "kana": "すこし", "meaning_id": "Sedikit"}, {"lesson": 2, "kana": "おきゃくさん", "meaning_id": "Pelanggan / tamu"}, {"lesson": 2, "kana": "わかりますか？", "meaning_id": "Apakah Anda mengerti?"}, {"lesson": 2, "kana": "できますか？", "meaning_id": "Apakah Anda bisa (bahasanya)?"}, {"lesson": 2, "kana": "できます", "meaning_id": "Saya bisa (berbicara/mengerti)"}, {"lesson": 2, "kana": "わかります", "meaning_id": "Saya mengerti"}, {"lesson": 2, "kana": "はい、どうぞ", "meaning_id": "Ya, silakan"}, {"lesson": 2, "kana": "じゃあ", "meaning_id": "Kalau begitu..."}, {"lesson": 2, "kana": "あのう", "meaning_id": "Anu... / permisi... (hendak bicara)"}, {"lesson": 2, "kana": "にほんごで", "meaning_id": "Dalam bahasa Jepang"}, {"lesson": 2, "kana": "なん", "meaning_id": "Apa"}, {"lesson": 2, "kana": "けしゴム", "meaning_id": "Penghapus"}, {"lesson": 2, "kana": "かさ", "meaning_id": "Payung"}, {"lesson": 2, "kana": "スマホ", "meaning_id": "Ponsel pintar / smartphone"}, {"lesson": 2, "kana": "か", "meaning_id": "Nyamuk"}, {"lesson": 2, "kana": "なんですか？", "meaning_id": "Apa itu?"}, {"lesson": 2, "kana": "なんといいますか？", "meaning_id": "Disebut apa (dalam bahasa Jepang)?"}, {"lesson": 2, "kana": "そうそう", "meaning_id": "Betul sekali"}, {"lesson": 3, "kana": "ミャンマー", "meaning_id": "Myanmar"}, {"lesson": 3, "kana": "かんこく", "meaning_id": "Korea Selatan"}, {"lesson": 3, "kana": "タイ", "meaning_id": "Thailand"}, {"lesson": 3, "kana": "ブラジル", "meaning_id": "Brasil"}, {"lesson": 3, "kana": "～からきました", "meaning_id": "Berasal dari ~"}, {"lesson": 3, "kana": "くる／きます", "meaning_id": "Datang"}, {"lesson": 3, "kana": "わたし", "meaning_id": "Saya"}, {"lesson": 3, "kana": "はじめまして", "meaning_id": "Perkenalkan (pertama kali bertemu)"}, {"lesson": 3, "kana": "インドネシア", "meaning_id": "Indonesia"}, {"lesson": 3, "kana": "なまえ／おなまえ", "meaning_id": "Nama"}, {"lesson": 3, "kana": "ベトナム", "meaning_id": "Vietnam"}, {"lesson": 3, "kana": "ハノイ", "meaning_id": "Hanoi"}, {"lesson": 3, "kana": "くに／おくに", "meaning_id": "Negara / negara asal"}, {"lesson": 3, "kana": "どちら", "meaning_id": "Dari mana / di mana (sopan)"}, {"lesson": 3, "kana": "フエ", "meaning_id": "Hue"}, {"lesson": 3, "kana": "カンボジア", "meaning_id": "Kamboja"}, {"lesson": 3, "kana": "みなさん", "meaning_id": "Semuanya / hadirin sekalian"}, {"lesson": 3, "kana": "ともだち", "meaning_id": "Teman"}, {"lesson": 3, "kana": "おなじ", "meaning_id": "Sama"}, {"lesson": 3, "kana": "かいしゃ", "meaning_id": "Perusahaan / kantor"}, {"lesson": 3, "kana": "えーと", "meaning_id": "Emm... (sedang berpikir)"}, {"lesson": 3, "kana": "そうですか", "meaning_id": "Oh begitu ya"}, {"lesson": 3, "kana": "どちらからですか？", "meaning_id": "Berasal dari mana? (sopan)"}, {"lesson": 3, "kana": "～からですか？", "meaning_id": "Apakah berasal dari ~?"}, {"lesson": 3, "kana": "こくせき", "meaning_id": "Kewarganegaraan"}, {"lesson": 3, "kana": "せいねんがっぴ", "meaning_id": "Tanggal lahir"}, {"lesson": 3, "kana": "せいれき", "meaning_id": "Tahun Masehi"}, {"lesson": 3, "kana": "じゅうしょ", "meaning_id": "Alamat"}, {"lesson": 3, "kana": "でんわばんごう", "meaning_id": "Nomor telepon"}, {"lesson": 3, "kana": "メール", "meaning_id": "Email"}, {"lesson": 3, "kana": "もうしこみしょ", "meaning_id": "Formulir pendaftaran"}, {"lesson": 4, "kana": "ちち", "meaning_id": "Ayah (sendiri)"}, {"lesson": 4, "kana": "はは", "meaning_id": "Ibu (sendiri)"}, {"lesson": 4, "kana": "あに", "meaning_id": "Kakak laki-laki (sendiri)"}, {"lesson": 4, "kana": "あね", "meaning_id": "Kakak perempuan (sendiri)"}, {"lesson": 4, "kana": "おとうと", "meaning_id": "Adik laki-laki"}, {"lesson": 4, "kana": "いもうと", "meaning_id": "Adik perempuan"}, {"lesson": 4, "kana": "おっと", "meaning_id": "Suami (sendiri)"}, {"lesson": 4, "kana": "つま", "meaning_id": "Istri (sendiri)"}, {"lesson": 4, "kana": "こども", "meaning_id": "Anak"}, {"lesson": 4, "kana": "～せんせい", "meaning_id": "Guru / ~sensei"}, {"lesson": 4, "kana": "しょうかいする", "meaning_id": "Memperkenalkan"}, {"lesson": 4, "kana": "こちら", "meaning_id": "Ini adalah ~ (memperkenalkan orang)"}, {"lesson": 4, "kana": "あれ？", "meaning_id": "Lho? / oh? (terkejut)"}, {"lesson": 4, "kana": "しょうかいします", "meaning_id": "Saya akan memperkenalkan"}, {"lesson": 4, "kana": "（どうぞ）よろしく", "meaning_id": "Senang berkenalan / mohon bantuannya"}, {"lesson": 4, "kana": "うちの", "meaning_id": "Milik saya / keluarga kami"}, {"lesson": 4, "kana": "かぞく／ごかぞく", "meaning_id": "Keluarga"}, {"lesson": 4, "kana": "それから", "meaning_id": "Lalu / kemudian"}, {"lesson": 4, "kana": "なんさい", "meaning_id": "Berapa umur"}, {"lesson": 4, "kana": "いくつ", "meaning_id": "Berapa umur / berapa buah"}, {"lesson": 4, "kana": "どこ", "meaning_id": "Di mana"}, {"lesson": 4, "kana": "すんでいます", "meaning_id": "Tinggal"}, {"lesson": 4, "kana": "すむ", "meaning_id": "Tinggal / menetap"}, {"lesson": 4, "kana": "フィリピン", "meaning_id": "Filipina"}, {"lesson": 4, "kana": "そう", "meaning_id": "Oh begitu (kasual)"}, {"lesson": 4, "kana": "じゅういち", "meaning_id": "Sebelas (11)"}, {"lesson": 4, "kana": "じゅうに", "meaning_id": "Dua belas (12)"}, {"lesson": 4, "kana": "じゅうさん", "meaning_id": "Tiga belas (13)"}, {"lesson": 4, "kana": "じゅうよん", "meaning_id": "Empat belas (14)"}, {"lesson": 4, "kana": "じゅうご", "meaning_id": "Lima belas (15)"}, {"lesson": 4, "kana": "じゅうろく", "meaning_id": "Enam belas (16)"}, {"lesson": 4, "kana": "じゅうなな", "meaning_id": "Tujuh belas (17)"}, {"lesson": 4, "kana": "じゅうはち", "meaning_id": "Delapan belas (18)"}, {"lesson": 4, "kana": "じゅうきゅう", "meaning_id": "Sembilan belas (19)"}, {"lesson": 4, "kana": "にじゅう", "meaning_id": "Dua puluh (20)"}, {"lesson": 4, "kana": "さんじゅう", "meaning_id": "Tiga puluh (30)"}, {"lesson": 4, "kana": "よんじゅう", "meaning_id": "Empat puluh (40)"}, {"lesson": 4, "kana": "ごじゅう", "meaning_id": "Lima puluh (50)"}, {"lesson": 4, "kana": "ろくじゅう", "meaning_id": "Enam puluh (60)"}, {"lesson": 4, "kana": "ななじゅう", "meaning_id": "Tujuh puluh (70)"}, {"lesson": 4, "kana": "はちじゅう", "meaning_id": "Delapan puluh (80)"}, {"lesson": 4, "kana": "きゅうじゅう", "meaning_id": "Sembilan puluh (90)"}, {"lesson": 4, "kana": "こいびと", "meaning_id": "Pacar"}, {"lesson": 4, "kana": "ペット", "meaning_id": "Hewan peliharaan"}, {"lesson": 4, "kana": "だれ", "meaning_id": "Siapa"}, {"lesson": 4, "kana": "いぬ", "meaning_id": "Anjing"}, {"lesson": 4, "kana": "おじいさん", "meaning_id": "Kakek / pria lanjut usia"}, {"lesson": 4, "kana": "にほん", "meaning_id": "Jepang"}, {"lesson": 4, "kana": "とうきょう", "meaning_id": "Tokyo"}, {"lesson": 4, "kana": "へー", "meaning_id": "Oh begitu (tertarik ringan)"}, {"lesson": 4, "kana": "かわいいですね", "meaning_id": "Lucu / imut sekali ya"}, {"lesson": 4, "kana": "たんじょうび", "meaning_id": "Ulang tahun"}, {"lesson": 4, "kana": "うみ", "meaning_id": "Laut"}, {"lesson": 4, "kana": "てんき／おてんき", "meaning_id": "Cuaca"}, {"lesson": 4, "kana": "さいこう", "meaning_id": "Luar biasa / paling mantap"}, {"lesson": 4, "kana": "ツーショット", "meaning_id": "Foto berdua"}, {"lesson": 5, "kana": "さかな", "meaning_id": "Ikan"}, {"lesson": 5, "kana": "にく", "meaning_id": "Daging"}, {"lesson": 5, "kana": "やさい", "meaning_id": "Sayuran"}, {"lesson": 5, "kana": "すきです", "meaning_id": "Suka"}, {"lesson": 5, "kana": "さしみ", "meaning_id": "Sashimi (irisan ikan mentah)"}, {"lesson": 5, "kana": "すし", "meaning_id": "Sushi"}, {"lesson": 5, "kana": "てんぷら", "meaning_id": "Tempura"}, {"lesson": 5, "kana": "ぎゅうどん", "meaning_id": "Gyudon (nasi mangkuk daging sapi)"}, {"lesson": 5, "kana": "カレー", "meaning_id": "Kari"}, {"lesson": 5, "kana": "ラーメン", "meaning_id": "Ramen"}, {"lesson": 5, "kana": "うどん", "meaning_id": "Mi udon"}, {"lesson": 5, "kana": "そば", "meaning_id": "Mi soba"}, {"lesson": 5, "kana": "なっとう", "meaning_id": "Natto (kedelai fermentasi)"}, {"lesson": 5, "kana": "うめぼし", "meaning_id": "Umeboshi (acar plum)"}, {"lesson": 5, "kana": "わさび", "meaning_id": "Wasabi"}, {"lesson": 5, "kana": "たべもの／たべもの", "meaning_id": "Makanan"}, {"lesson": 5, "kana": "なに", "meaning_id": "Apa"}, {"lesson": 5, "kana": "すごい！", "meaning_id": "Hebat! / keren!"}, {"lesson": 5, "kana": "だいじょうぶですか？", "meaning_id": "Apakah tidak apa-apa?"}, {"lesson": 5, "kana": "コーヒー", "meaning_id": "Kopi"}, {"lesson": 5, "kana": "こうちゃ", "meaning_id": "Teh hitam"}, {"lesson": 5, "kana": "おちゃ", "meaning_id": "Teh / teh Jepang"}, {"lesson": 5, "kana": "みず", "meaning_id": "Air putih"}, {"lesson": 5, "kana": "ジュース", "meaning_id": "Jus"}, {"lesson": 5, "kana": "コーラ", "meaning_id": "Kola"}, {"lesson": 5, "kana": "ビール", "meaning_id": "Bir"}, {"lesson": 5, "kana": "おさけ", "meaning_id": "Minuman beralkohol / sake"}, {"lesson": 5, "kana": "のむ／のみます", "meaning_id": "Minum"}, {"lesson": 5, "kana": "いえ／いいえ", "meaning_id": "Tidak"}, {"lesson": 5, "kana": "いえ、けっこうです", "meaning_id": "Tidak, terima kasih"}, {"lesson": 5, "kana": "～おねがいします", "meaning_id": "Tolong ~"}, {"lesson": 5, "kana": "ごはん", "meaning_id": "Nasi"}, {"lesson": 5, "kana": "パン", "meaning_id": "Roti"}, {"lesson": 5, "kana": "たまご", "meaning_id": "Telur"}, {"lesson": 5, "kana": "ヨーグルト", "meaning_id": "Yoghurt"}, {"lesson": 5, "kana": "シリアル", "meaning_id": "Sereal"}, {"lesson": 5, "kana": "くだもの", "meaning_id": "Buah-buahan"}, {"lesson": 5, "kana": "サラダ", "meaning_id": "Salad"}, {"lesson": 5, "kana": "みそしる", "meaning_id": "Sup miso"}, {"lesson": 5, "kana": "スープ", "meaning_id": "Sup"}, {"lesson": 5, "kana": "ぎゅうにゅう", "meaning_id": "Susu sapi"}, {"lesson": 5, "kana": "トマトジュース", "meaning_id": "Jus tomat"}, {"lesson": 5, "kana": "オレンジジュース", "meaning_id": "Jus jeruk"}, {"lesson": 5, "kana": "りんごジュース", "meaning_id": "Jus apel"}, {"lesson": 5, "kana": "たべる／たべます", "meaning_id": "Makan"}, {"lesson": 5, "kana": "あさごはん", "meaning_id": "Sarapan"}, {"lesson": 5, "kana": "いつも", "meaning_id": "Selalu"}, {"lesson": 5, "kana": "よく", "meaning_id": "Sering"}, {"lesson": 5, "kana": "あまり", "meaning_id": "Jarang / tidak terlalu"}, {"lesson": 5, "kana": "え～！", "meaning_id": "Eh?! (terkejut)"}, {"lesson": 5, "kana": "きょう", "meaning_id": "Hari ini"}, {"lesson": 5, "kana": "いただきます", "meaning_id": "Selamat makan (sebelum makan)"}, {"lesson": 6, "kana": "ハンバーガー", "meaning_id": "Hamburger"}, {"lesson": 6, "kana": "ダブル", "meaning_id": "Dobel / ganda"}, {"lesson": 6, "kana": "チーズ", "meaning_id": "Keju"}, {"lesson": 6, "kana": "てりやき", "meaning_id": "Teriyaki"}, {"lesson": 6, "kana": "チキン", "meaning_id": "Ayam"}, {"lesson": 6, "kana": "フィッシュ", "meaning_id": "Ikan"}, {"lesson": 6, "kana": "たんぴん", "meaning_id": "Satuan / ala carte"}, {"lesson": 6, "kana": "セット", "meaning_id": "Paket / set"}, {"lesson": 6, "kana": "フライドポテト", "meaning_id": "Kentang goreng"}, {"lesson": 6, "kana": "エス", "meaning_id": "Ukuran S (kecil)"}, {"lesson": 6, "kana": "エム", "meaning_id": "Ukuran M (sedang)"}, {"lesson": 6, "kana": "エル", "meaning_id": "Ukuran L (besar)"}, {"lesson": 6, "kana": "デザート", "meaning_id": "Makanan penutup"}, {"lesson": 6, "kana": "アイスクリーム", "meaning_id": "Es krim"}, {"lesson": 6, "kana": "アップルパイ", "meaning_id": "Pai apel"}, {"lesson": 6, "kana": "ドリンク／ドリンク", "meaning_id": "Minuman"}, {"lesson": 6, "kana": "ウーロンちゃ", "meaning_id": "Teh oolong"}, {"lesson": 6, "kana": "コカコーラ", "meaning_id": "Coca-Cola"}, {"lesson": 6, "kana": "サイズ／サイズ", "meaning_id": "Ukuran"}, {"lesson": 6, "kana": "～ください", "meaning_id": "Tolong berikan ~"}, {"lesson": 6, "kana": "テイクアウトで", "meaning_id": "Bawa pulang (take out)"}, {"lesson": 6, "kana": "ここで", "meaning_id": "Makan di sini"}, {"lesson": 6, "kana": "いらっしゃいませ", "meaning_id": "Selamat datang (di toko/restoran)"}, {"lesson": 6, "kana": "おうかがいします", "meaning_id": "Boleh saya catat pesanannya?"}, {"lesson": 6, "kana": "おもちかえりですね", "meaning_id": "Dibawa pulang ya"}, {"lesson": 6, "kana": "なにになさいますか？", "meaning_id": "Mau pesan apa? (sopan)"}, {"lesson": 6, "kana": "～にします", "meaning_id": "Saya pilih ~"}, {"lesson": 6, "kana": "うーん", "meaning_id": "Hmm... (sedang bingung memilih)"}, {"lesson": 6, "kana": "ここ、いいですか？", "meaning_id": "Boleh duduk di sini?"}, {"lesson": 6, "kana": "どうですか？", "meaning_id": "Bagaimana rasanya / pendapatnya?"}, {"lesson": 6, "kana": "おいしいです", "meaning_id": "Enak"}, {"lesson": 6, "kana": "さしみ", "meaning_id": "Sashimi (irisan ikan mentah)"}, {"lesson": 6, "kana": "からあげ", "meaning_id": "Ayam goreng karaage"}, {"lesson": 6, "kana": "やきとり", "meaning_id": "Yakitori (sate ayam panggang)"}, {"lesson": 6, "kana": "えだまめ", "meaning_id": "Edamame (kedelai rebus)"}, {"lesson": 6, "kana": "なまビール", "meaning_id": "Bir segar (draft beer)"}, {"lesson": 6, "kana": "メニュー", "meaning_id": "Menu"}, {"lesson": 6, "kana": "おさかな", "meaning_id": "Ikan"}, {"lesson": 6, "kana": "もりあわせ", "meaning_id": "Aneka campuran / platter"}, {"lesson": 6, "kana": "やきざかな", "meaning_id": "Ikan bakar / panggang"}, {"lesson": 6, "kana": "おにく", "meaning_id": "Daging"}, {"lesson": 6, "kana": "とり", "meaning_id": "Ayam"}, {"lesson": 6, "kana": "サイコロステーキ", "meaning_id": "Steak potong dadu"}, {"lesson": 6, "kana": "とくせいつくね", "meaning_id": "Tsukune (bakso ayam panggang) spesial"}, {"lesson": 6, "kana": "ばさし", "meaning_id": "Basashi (sashimi daging kuda)"}, {"lesson": 6, "kana": "おつまみ", "meaning_id": "Camilan pendamping minuman"}, {"lesson": 6, "kana": "ひややっこ", "meaning_id": "Tahu dingin"}, {"lesson": 6, "kana": "ひやしトマト", "meaning_id": "Tomat dingin"}, {"lesson": 6, "kana": "たこわさ", "meaning_id": "Takowasa (gurita mentah berbumbu wasabi)"}, {"lesson": 6, "kana": "しおから／しおから", "meaning_id": "Shiokara (fermentasi boga bahari asin)"}, {"lesson": 6, "kana": "にほんしゅ", "meaning_id": "Sake Jepang"}, {"lesson": 6, "kana": "しょうちゅう", "meaning_id": "Shochu (minuman suling Jepang)"}, {"lesson": 6, "kana": "ちゅうハイ", "meaning_id": "Chu-hi (shochu campur soda)"}, {"lesson": 6, "kana": "レモンハイ", "meaning_id": "Chu-hi rasa lemon"}, {"lesson": 6, "kana": "ウーロンハイ", "meaning_id": "Chu-hi teh oolong"}, {"lesson": 6, "kana": "りょくちゃハイ", "meaning_id": "Chu-hi teh hijau"}, {"lesson": 6, "kana": "カルピスハイ", "meaning_id": "Chu-hi rasa Calpis"}, {"lesson": 6, "kana": "ソフトドリンク", "meaning_id": "Minuman ringan (non-alkohol)"}, {"lesson": 6, "kana": "りょくちゃ", "meaning_id": "Teh hijau"}, {"lesson": 6, "kana": "カルピス", "meaning_id": "Calpis"}, {"lesson": 6, "kana": "おといあわせください", "meaning_id": "Silakan tanyakan (sopan)"}, {"lesson": 6, "kana": "あと", "meaning_id": "Lalu / juga / tambahan"}, {"lesson": 6, "kana": "マヨネーズ", "meaning_id": "Mayones"}, {"lesson": 6, "kana": "ある／あります", "meaning_id": "Ada / mempunyai"}, {"lesson": 6, "kana": "すみません", "meaning_id": "Permisi (hendak memanggil/bertanya)"}, {"lesson": 6, "kana": "おもちします", "meaning_id": "Akan saya bawakan"}, {"lesson": 6, "kana": "ひとつ", "meaning_id": "Satu buah"}, {"lesson": 6, "kana": "ふたつ", "meaning_id": "Dua buah"}, {"lesson": 6, "kana": "みっつ", "meaning_id": "Tiga buah"}, {"lesson": 6, "kana": "よっつ", "meaning_id": "Empat buah"}, {"lesson": 6, "kana": "いつつ", "meaning_id": "Lima buah"}, {"lesson": 6, "kana": "むっつ", "meaning_id": "Enam buah"}, {"lesson": 6, "kana": "ななつ", "meaning_id": "Tujuh buah"}, {"lesson": 6, "kana": "やっつ", "meaning_id": "Delapan buah"}, {"lesson": 6, "kana": "ここのつ", "meaning_id": "Sembilan buah"}, {"lesson": 6, "kana": "いくつ", "meaning_id": "Berapa buah"}, {"lesson": 6, "kana": "スプーン", "meaning_id": "Sendok"}, {"lesson": 6, "kana": "おしぼり", "meaning_id": "Handuk basah tangan"}, {"lesson": 6, "kana": "とりざら", "meaning_id": "Piring kecil individu"}, {"lesson": 6, "kana": "グラス", "meaning_id": "Gelas"}, {"lesson": 6, "kana": "はし／おはし", "meaning_id": "Sumpit"}, {"lesson": 6, "kana": "いざかや", "meaning_id": "Izakaya (kedai makan malam & minum Jepang)"}, {"lesson": 6, "kana": "すし", "meaning_id": "Sushi"}, {"lesson": 6, "kana": "そば", "meaning_id": "Mi soba"}, {"lesson": 6, "kana": "うどん", "meaning_id": "Mi udon"}, {"lesson": 6, "kana": "ラーメン", "meaning_id": "Ramen"}, {"lesson": 6, "kana": "カレー", "meaning_id": "Kari"}, {"lesson": 6, "kana": "ぎゅうどん", "meaning_id": "Gyudon (nasi mangkuk daging sapi)"}, {"lesson": 7, "kana": "げんかん", "meaning_id": "Pintu masuk / beranda depan (genkan)"}, {"lesson": 7, "kana": "おふろ", "meaning_id": "Kamar mandi / bak mandi"}, {"lesson": 7, "kana": "トイレ", "meaning_id": "Toilet"}, {"lesson": 7, "kana": "かいだん", "meaning_id": "Tangga"}, {"lesson": 7, "kana": "へや", "meaning_id": "Kamar / ruangan"}, {"lesson": 7, "kana": "ベランダ", "meaning_id": "Beranda / balkon"}, {"lesson": 7, "kana": "だいどころ", "meaning_id": "Dapur"}, {"lesson": 7, "kana": "キッチン", "meaning_id": "Dapur"}, {"lesson": 7, "kana": "にわ", "meaning_id": "Taman / halaman"}, {"lesson": 7, "kana": "いま", "meaning_id": "Ruang keluarga / ruang tamu"}, {"lesson": 7, "kana": "リビング", "meaning_id": "Ruang keluarga / ruang tamu"}, {"lesson": 7, "kana": "いっかい", "meaning_id": "Lantai 1"}, {"lesson": 7, "kana": "にかい", "meaning_id": "Lantai 2"}, {"lesson": 7, "kana": "かんりにんしつ", "meaning_id": "Ruang pengelola gedung"}, {"lesson": 7, "kana": "しょくどう", "meaning_id": "Kantin / ruang makan"}, {"lesson": 7, "kana": "はいる／はいります", "meaning_id": "Masuk"}, {"lesson": 7, "kana": "くつ", "meaning_id": "Sepatu"}, {"lesson": 7, "kana": "ぬぐ／ぬぎます", "meaning_id": "Melepas (sepatu/pakaian)"}, {"lesson": 7, "kana": "ごはん", "meaning_id": "Makanan / nasi"}, {"lesson": 7, "kana": "はいってください", "meaning_id": "Silakan masuk"}, {"lesson": 7, "kana": "ぬいでください", "meaning_id": "Tolong lepas (sepatu)"}, {"lesson": 7, "kana": "おせわになります", "meaning_id": "Mohon bantuannya / saya titip diri"}, {"lesson": 7, "kana": "エアコン", "meaning_id": "AC (pendingin ruangan)"}, {"lesson": 7, "kana": "れいぞうこ", "meaning_id": "Kulkas"}, {"lesson": 7, "kana": "でんしレンジ", "meaning_id": "Microwave"}, {"lesson": 7, "kana": "すいはんき", "meaning_id": "Penanak nasi (rice cooker)"}, {"lesson": 7, "kana": "トースター", "meaning_id": "Pemanggang roti (toaster)"}, {"lesson": 7, "kana": "ベッド", "meaning_id": "Tempat tidur"}, {"lesson": 7, "kana": "ふとん", "meaning_id": "Futon (kasur lipat Jepang)"}, {"lesson": 7, "kana": "テーブル", "meaning_id": "Meja"}, {"lesson": 7, "kana": "いす", "meaning_id": "Kursi"}, {"lesson": 7, "kana": "せんたくき", "meaning_id": "Mesin cuci"}, {"lesson": 7, "kana": "テレビ", "meaning_id": "Televisi"}, {"lesson": 7, "kana": "ワイファイ", "meaning_id": "Wi-Fi"}, {"lesson": 7, "kana": "みんなで", "meaning_id": "Bersama semuanya"}, {"lesson": 7, "kana": "つかう／つかいます", "meaning_id": "Menggunakan"}, {"lesson": 7, "kana": "ない", "meaning_id": "Tidak ada"}, {"lesson": 7, "kana": "つかってください", "meaning_id": "Silakan gunakan"}, {"lesson": 7, "kana": "ひろい", "meaning_id": "Luas"}, {"lesson": 7, "kana": "せまい", "meaning_id": "Sempit"}, {"lesson": 7, "kana": "おおきい", "meaning_id": "Besar"}, {"lesson": 7, "kana": "ちいさい", "meaning_id": "Kecil"}, {"lesson": 7, "kana": "あたらしい", "meaning_id": "Baru"}, {"lesson": 7, "kana": "ふるい", "meaning_id": "Lama / tua"}, {"lesson": 7, "kana": "しずか（な）", "meaning_id": "Tenang / sepi"}, {"lesson": 7, "kana": "うるさい", "meaning_id": "Berisik / ramai"}, {"lesson": 7, "kana": "きれい（な）", "meaning_id": "Bersih / rapi / cantik"}, {"lesson": 7, "kana": "きたない", "meaning_id": "Kotor / berantakan"}, {"lesson": 7, "kana": "いえ", "meaning_id": "Rumah"}, {"lesson": 7, "kana": "どう", "meaning_id": "Bagaimana"}, {"lesson": 7, "kana": "ちょっと", "meaning_id": "Sedikit / agak"}, {"lesson": 7, "kana": "とても", "meaning_id": "Sangat"}, {"lesson": 7, "kana": "うち", "meaning_id": "Rumah"}, {"lesson": 7, "kana": "ちかく", "meaning_id": "Dekat / sekitar"}, {"lesson": 7, "kana": "でも", "meaning_id": "Tetapi"}, {"lesson": 7, "kana": "～く（みなみく）", "meaning_id": "Distrik ~ (mis. Distrik Minami)"}, {"lesson": 7, "kana": "いいですね", "meaning_id": "Bagus ya"}, {"lesson": 7, "kana": "どう？", "meaning_id": "Bagaimana? (kasual)"}, {"lesson": 7, "kana": "ふーん", "meaning_id": "Hmm... (mendengarkan, kasual)"}, {"lesson": 7, "kana": "アパート", "meaning_id": "Apartemen"}, {"lesson": 7, "kana": "マンション", "meaning_id": "Kondominium / apartemen beton"}, {"lesson": 7, "kana": "りょう", "meaning_id": "Asrama"}, {"lesson": 7, "kana": "シェアハウス", "meaning_id": "Rumah bersama (share house)"}, {"lesson": 7, "kana": "いっこだて", "meaning_id": "Rumah tapak / rumah terpisah"}, {"lesson": 7, "kana": "おてら", "meaning_id": "Kuil Buddha"}, {"lesson": 7, "kana": "がっこう", "meaning_id": "Sekolah"}, {"lesson": 7, "kana": "こうえん", "meaning_id": "Taman"}, {"lesson": 7, "kana": "すごい", "meaning_id": "Hebat / luar biasa"}, {"lesson": 7, "kana": "すごいですね", "meaning_id": "Hebat sekali ya"}, {"lesson": 7, "kana": "いれる", "meaning_id": "Menyalakan / ON"}, {"lesson": 7, "kana": "きる", "meaning_id": "Mematikan / OFF"}, {"lesson": 7, "kana": "スタート", "meaning_id": "Mulai (start)"}, {"lesson": 7, "kana": "コース", "meaning_id": "Mode / program"}, {"lesson": 7, "kana": "でんげん", "meaning_id": "Daya / tombol power"}, {"lesson": 7, "kana": "ひょうじゅん", "meaning_id": "Standar"}, {"lesson": 7, "kana": "おいそぎ", "meaning_id": "Cuci cepat"}, {"lesson": 7, "kana": "てあらい", "meaning_id": "Cuci tangan / lembut"}, {"lesson": 7, "kana": "もうふ", "meaning_id": "Selimut"}, {"lesson": 7, "kana": "ドライ", "meaning_id": "Cuci kering / bahan halus"}, {"lesson": 7, "kana": "そうせんじょう", "meaning_id": "Pembersihan tabung"}, {"lesson": 7, "kana": "よやく", "meaning_id": "Pengatur waktu / timer"}, {"lesson": 7, "kana": "のこり", "meaning_id": "Sisa (waktu/air)"}, {"lesson": 7, "kana": "すいりょう", "meaning_id": "Volume air"}, {"lesson": 7, "kana": "れいぼう", "meaning_id": "Pendingin (cool)"}, {"lesson": 7, "kana": "だんぼう", "meaning_id": "Pemanas (heat)"}, {"lesson": 7, "kana": "じょしつ", "meaning_id": "Penghilang lembap (dehumidify)"}, {"lesson": 7, "kana": "じどう", "meaning_id": "Otomatis"}, {"lesson": 7, "kana": "おんど", "meaning_id": "Suhu"}, {"lesson": 7, "kana": "かざむき／ふうこう", "meaning_id": "Arah angin"}, {"lesson": 7, "kana": "ていし", "meaning_id": "Berhenti (stop)"}, {"lesson": 7, "kana": "タイマー", "meaning_id": "Timer"}, {"lesson": 7, "kana": "とりけし", "meaning_id": "Batal (cancel)"}, {"lesson": 8, "kana": "こういしつ", "meaning_id": "Ruang ganti"}, {"lesson": 8, "kana": "しょくどう", "meaning_id": "Kantin / ruang makan"}, {"lesson": 8, "kana": "きゅうとうしつ", "meaning_id": "Dapur kecil / pantry"}, {"lesson": 8, "kana": "かいぎしつ", "meaning_id": "Ruang rapat"}, {"lesson": 8, "kana": "きつえんじょ", "meaning_id": "Ruang / area merokok"}, {"lesson": 8, "kana": "そうこ", "meaning_id": "Gudang"}, {"lesson": 8, "kana": "だんせい", "meaning_id": "Pria / laki-laki"}, {"lesson": 8, "kana": "いる／います", "meaning_id": "Ada (makhluk hidup)"}, {"lesson": 8, "kana": "たぶん", "meaning_id": "Mungkin"}, {"lesson": 8, "kana": "～よ（いるよ）", "meaning_id": "Partikel ~yo (memberi tahu info)"}, {"lesson": 8, "kana": "～ね（いませんね）", "meaning_id": "Partikel ~ne (berbagi/menyetujui info)"}, {"lesson": 8, "kana": "さがしてみます", "meaning_id": "Saya coba cari dulu"}, {"lesson": 8, "kana": "うえ／～（の）うえ", "meaning_id": "Atas / di atas ~"}, {"lesson": 8, "kana": "した／～（の）した", "meaning_id": "Bawah / di bawah ~"}, {"lesson": 8, "kana": "なか", "meaning_id": "Dalam"}, {"lesson": 8, "kana": "よこ", "meaning_id": "Samping"}, {"lesson": 8, "kana": "のり", "meaning_id": "Lem"}, {"lesson": 8, "kana": "ひきだし", "meaning_id": "Laci"}, {"lesson": 8, "kana": "ガムテープ", "meaning_id": "Lakban"}, {"lesson": 8, "kana": "はこ", "meaning_id": "Kotak / kardus"}, {"lesson": 8, "kana": "ファックス", "meaning_id": "Mesin faks"}, {"lesson": 8, "kana": "コピーき", "meaning_id": "Mesin fotokopi"}, {"lesson": 8, "kana": "はさみ／はさみ", "meaning_id": "Gunting"}, {"lesson": 8, "kana": "つくえ", "meaning_id": "Meja kerja / belajar"}, {"lesson": 8, "kana": "ごみばこ", "meaning_id": "Tempat sampah"}, {"lesson": 8, "kana": "ここ", "meaning_id": "Di sini"}, {"lesson": 8, "kana": "そこ", "meaning_id": "Di situ"}, {"lesson": 8, "kana": "あそこ", "meaning_id": "Di sana"}, {"lesson": 8, "kana": "ありました", "meaning_id": "Ada di sini (menemukan benda)"}, {"lesson": 8, "kana": "おうせつしつ", "meaning_id": "Ruang tamu kantor / resepsionis"}, {"lesson": 8, "kana": "じむしつ", "meaning_id": "Ruang kantor / administrasi"}, {"lesson": 9, "kana": "いま", "meaning_id": "Sekarang"}, {"lesson": 9, "kana": "なんじ", "meaning_id": "Jam berapa"}, {"lesson": 9, "kana": "あさ", "meaning_id": "Pagi"}, {"lesson": 9, "kana": "ひる", "meaning_id": "Siang"}, {"lesson": 9, "kana": "よる", "meaning_id": "Malam"}, {"lesson": 9, "kana": "ごぜん", "meaning_id": "Pagi / AM"}, {"lesson": 9, "kana": "ごご", "meaning_id": "Siang-malam / PM"}, {"lesson": 9, "kana": "いちじ", "meaning_id": "Jam 1"}, {"lesson": 9, "kana": "にじ", "meaning_id": "Jam 2"}, {"lesson": 9, "kana": "さんじ", "meaning_id": "Jam 3"}, {"lesson": 9, "kana": "よじ", "meaning_id": "Jam 4"}, {"lesson": 9, "kana": "ごじ", "meaning_id": "Jam 5"}, {"lesson": 9, "kana": "ろくじ", "meaning_id": "Jam 6"}, {"lesson": 9, "kana": "しちじ", "meaning_id": "Jam 7"}, {"lesson": 9, "kana": "はちじ", "meaning_id": "Jam 8"}, {"lesson": 9, "kana": "くじ", "meaning_id": "Jam 9"}, {"lesson": 9, "kana": "じゅうじ", "meaning_id": "Jam 10"}, {"lesson": 9, "kana": "じゅういちじ", "meaning_id": "Jam 11"}, {"lesson": 9, "kana": "じゅうにじ", "meaning_id": "Jam 12"}, {"lesson": 9, "kana": "じゅうごふん", "meaning_id": "15 menit / seperempat"}, {"lesson": 9, "kana": "さんじゅっぷん", "meaning_id": "30 menit / setengah"}, {"lesson": 9, "kana": "よんじゅうごふん", "meaning_id": "45 menit"}, {"lesson": 9, "kana": "はん", "meaning_id": "Setengah (30 menit)"}, {"lesson": 9, "kana": "おきる／おきます", "meaning_id": "Bangun tidur"}, {"lesson": 9, "kana": "ねる／ねます", "meaning_id": "Tidur"}, {"lesson": 9, "kana": "まいにち／まいにち", "meaning_id": "Setiap hari"}, {"lesson": 9, "kana": "はやい", "meaning_id": "Awal / cepat"}, {"lesson": 9, "kana": "ええ", "meaning_id": "Ya"}, {"lesson": 9, "kana": "まいあさ／まいあさ", "meaning_id": "Setiap pagi"}, {"lesson": 9, "kana": "ジョギング", "meaning_id": "Joging / lari pagi"}, {"lesson": 9, "kana": "する／します", "meaning_id": "Melakukan"}, {"lesson": 9, "kana": "だいたい", "meaning_id": "Kira-kira / sekitar"}, {"lesson": 9, "kana": "～ごろ", "meaning_id": "Sekitar (waktu) ~"}, {"lesson": 9, "kana": "おそい／おそい", "meaning_id": "Lambat / larut / telat"}, {"lesson": 9, "kana": "ゲーム", "meaning_id": "Permainan / game"}, {"lesson": 9, "kana": "はやいですね", "meaning_id": "Cepat / awal sekali ya"}, {"lesson": 9, "kana": "おそいですね", "meaning_id": "Larut / lambat sekali ya"}, {"lesson": 9, "kana": "おいのり", "meaning_id": "Berdoa / ibadah"}, {"lesson": 9, "kana": "おんがく", "meaning_id": "Musik"}, {"lesson": 9, "kana": "きく／ききます", "meaning_id": "Mendengarkan"}, {"lesson": 9, "kana": "ネット", "meaning_id": "Internet"}, {"lesson": 9, "kana": "みる／みます", "meaning_id": "Melihat / menonton"}, {"lesson": 9, "kana": "ちょうれい", "meaning_id": "Apel pagi / rapat pagi"}, {"lesson": 9, "kana": "しごと", "meaning_id": "Pekerjaan"}, {"lesson": 9, "kana": "ひるやすみ", "meaning_id": "Istirahat siang"}, {"lesson": 9, "kana": "やすみじかん", "meaning_id": "Waktu istirahat"}, {"lesson": 9, "kana": "ざんぎょう", "meaning_id": "Lembur"}, {"lesson": 9, "kana": "はじめに", "meaning_id": "Pertama-tama"}, {"lesson": 9, "kana": "ときどき", "meaning_id": "Kadang-kadang"}, {"lesson": 9, "kana": "いちにち", "meaning_id": "Seharian / satu hari"}, {"lesson": 9, "kana": "スケジュール", "meaning_id": "Jadwal"}, {"lesson": 9, "kana": "ざい", "meaning_id": "Ada di tempat / hadir"}, {"lesson": 9, "kana": "ふざい", "meaning_id": "Tidak di tempat / absen"}, {"lesson": 9, "kana": "ちこく", "meaning_id": "Terlambat"}, {"lesson": 9, "kana": "やすみ", "meaning_id": "Libur / istirahat"}, {"lesson": 9, "kana": "がいしゅつ", "meaning_id": "Keluar kantor"}, {"lesson": 9, "kana": "そうたい", "meaning_id": "Pulang lebih awal"}, {"lesson": 9, "kana": "こうどう", "meaning_id": "Aktivitas / kegiatan"}, {"lesson": 9, "kana": "よていひょう", "meaning_id": "Papan jadwal"}, {"lesson": 9, "kana": "しめい", "meaning_id": "Nama lengkap"}, {"lesson": 9, "kana": "ぎんこう", "meaning_id": "Bank"}, {"lesson": 9, "kana": "なんようび", "meaning_id": "Hari apa"}, {"lesson": 9, "kana": "げつようび／げつ", "meaning_id": "Senin"}, {"lesson": 9, "kana": "かようび／か", "meaning_id": "Selasa"}, {"lesson": 9, "kana": "すいようび／すい", "meaning_id": "Rabu"}, {"lesson": 9, "kana": "もくようび／もく", "meaning_id": "Kamis"}, {"lesson": 9, "kana": "きんようび／きん", "meaning_id": "Jumat"}, {"lesson": 9, "kana": "どようび／ど", "meaning_id": "Sabtu"}, {"lesson": 9, "kana": "にちようび／にち", "meaning_id": "Minggu"}, {"lesson": 9, "kana": "プール", "meaning_id": "Kolam renang"}, {"lesson": 9, "kana": "ごはん", "meaning_id": "Makanan / nasi"}, {"lesson": 9, "kana": "えいが／えいが", "meaning_id": "Film"}, {"lesson": 9, "kana": "いつ", "meaning_id": "Kapan"}, {"lesson": 9, "kana": "いく／いきます", "meaning_id": "Pergi"}, {"lesson": 9, "kana": "いい", "meaning_id": "Bagus / baik"}, {"lesson": 9, "kana": "だいじょうぶ（な）", "meaning_id": "Tidak apa-apa / aman"}, {"lesson": 9, "kana": "だめ（な）", "meaning_id": "Tidak boleh / tidak bisa"}, {"lesson": 9, "kana": "～にしましょう", "meaning_id": "Ayo kita pilih hari/waktu ~"}, {"lesson": 10, "kana": "だんボール", "meaning_id": "Kardus"}, {"lesson": 10, "kana": "ドライバー", "meaning_id": "Obeng"}, {"lesson": 10, "kana": "ごみ", "meaning_id": "Sampah"}, {"lesson": 10, "kana": "まど", "meaning_id": "Jendela"}, {"lesson": 10, "kana": "プロジェクタ", "meaning_id": "Proyektor"}, {"lesson": 10, "kana": "リモコン", "meaning_id": "Remot kontrol"}, {"lesson": 10, "kana": "おいて（ください）", "meaning_id": "(Tolong) letakkan"}, {"lesson": 10, "kana": "とって（ください）", "meaning_id": "(Tolong) ambilkan"}, {"lesson": 10, "kana": "ならべて（ください）", "meaning_id": "(Tolong) susun / rapikan"}, {"lesson": 10, "kana": "すてて（ください）", "meaning_id": "(Tolong) buang"}, {"lesson": 10, "kana": "しめて（ください）", "meaning_id": "(Tolong) tutup"}, {"lesson": 10, "kana": "コピー", "meaning_id": "Fotokopi / salinan"}, {"lesson": 10, "kana": "となり", "meaning_id": "Sebelah"}, {"lesson": 10, "kana": "～までに", "meaning_id": "Paling lambat / sebelum ~"}, {"lesson": 10, "kana": "あとで", "meaning_id": "Nanti"}, {"lesson": 10, "kana": "もしもし", "meaning_id": "Halo (di telepon)"}, {"lesson": 10, "kana": "きてください", "meaning_id": "Tolong datang"}, {"lesson": 10, "kana": "すぐに", "meaning_id": "Segera"}, {"lesson": 10, "kana": "だい～（だいに）", "meaning_id": "Nomor ~ / ke- (mis. ke-2)"}, {"lesson": 10, "kana": "～ぶ（ひゃくぶ）", "meaning_id": "~ rangkap / eksemplar (mis. 100 rangkap)"}, {"lesson": 10, "kana": "でんわしてください", "meaning_id": "Tolong telepon"}, {"lesson": 10, "kana": "おりかえし", "meaning_id": "Telepon balik"}, {"lesson": 10, "kana": "でんわがありました", "meaning_id": "Ada telepon masuk"}, {"lesson": 10, "kana": "かす／かします", "meaning_id": "Meminjamkan"}, {"lesson": 10, "kana": "かりる／かります", "meaning_id": "Meminjam"}, {"lesson": 10, "kana": "はさみ／はさみ", "meaning_id": "Gunting"}, {"lesson": 10, "kana": "カッター", "meaning_id": "Pisau cutter"}, {"lesson": 10, "kana": "のり", "meaning_id": "Lem"}, {"lesson": 10, "kana": "ホチキス", "meaning_id": "Stapler"}, {"lesson": 10, "kana": "えんぴつ", "meaning_id": "Pensil"}, {"lesson": 10, "kana": "ペン", "meaning_id": "Pulpen / pena"}, {"lesson": 10, "kana": "でんたく", "meaning_id": "Kalkulator"}, {"lesson": 10, "kana": "じゅうでんき", "meaning_id": "Pengisi daya / charger"}, {"lesson": 10, "kana": "ふせん", "meaning_id": "Kertas tempel (sticky note)"}, {"lesson": 10, "kana": "いいよ", "meaning_id": "Boleh / oke (kasual)"}, {"lesson": 10, "kana": "ありますよ／あるよ", "meaning_id": "Ada kok"}, {"lesson": 10, "kana": "フォーク", "meaning_id": "Garpu"}, {"lesson": 10, "kana": "ナイフ", "meaning_id": "Pisau makan"}, {"lesson": 10, "kana": "スプーン", "meaning_id": "Sendok"}, {"lesson": 10, "kana": "はし", "meaning_id": "Sumpit"}, {"lesson": 10, "kana": "しお", "meaning_id": "Garam"}, {"lesson": 10, "kana": "こしょう", "meaning_id": "Lada / merica"}, {"lesson": 10, "kana": "さとう", "meaning_id": "Gula"}, {"lesson": 10, "kana": "ミルク", "meaning_id": "Susu"}, {"lesson": 10, "kana": "びひんリスト", "meaning_id": "Daftar inventaris / perlengkapan"}, {"lesson": 10, "kana": "ひんめい", "meaning_id": "Nama barang"}, {"lesson": 10, "kana": "すうりょう", "meaning_id": "Jumlah / kuantitas"}, {"lesson": 10, "kana": "せっけん", "meaning_id": "Sabun"}, {"lesson": 10, "kana": "シャンプー", "meaning_id": "Sampo"}, {"lesson": 10, "kana": "コンディショナー", "meaning_id": "Kondisioner"}, {"lesson": 10, "kana": "はブラシ", "meaning_id": "Sikat gigi"}, {"lesson": 10, "kana": "かみそり", "meaning_id": "Pisau cukur"}, {"lesson": 10, "kana": "タオル", "meaning_id": "Handuk"}, {"lesson": 10, "kana": "バスタオル", "meaning_id": "Handuk mandi"}, {"lesson": 10, "kana": "トイレットペーパー", "meaning_id": "Tisu toilet"}, {"lesson": 10, "kana": "バスルーム", "meaning_id": "Kamar mandi"}, {"lesson": 11, "kana": "しゅみ", "meaning_id": "Hobi"}, {"lesson": 11, "kana": "スポーツ", "meaning_id": "Olahraga"}, {"lesson": 11, "kana": "おんがく", "meaning_id": "Musik"}, {"lesson": 11, "kana": "えいが／えいが", "meaning_id": "Film"}, {"lesson": 11, "kana": "どくしょ", "meaning_id": "Membaca buku"}, {"lesson": 11, "kana": "かいもの", "meaning_id": "Belanja"}, {"lesson": 11, "kana": "りょうり", "meaning_id": "Memasak / masakan"}, {"lesson": 11, "kana": "ゲーム", "meaning_id": "Permainan / game"}, {"lesson": 11, "kana": "マンガ", "meaning_id": "Manga (komik)"}, {"lesson": 11, "kana": "アニメ／アニメ", "meaning_id": "Anime"}, {"lesson": 11, "kana": "どんな", "meaning_id": "Yang seperti apa"}, {"lesson": 11, "kana": "バスケットボール", "meaning_id": "Bola basket"}, {"lesson": 11, "kana": "すいえい", "meaning_id": "Berenang"}, {"lesson": 11, "kana": "だいすき（な）", "meaning_id": "Sangat suka"}, {"lesson": 11, "kana": "そうですねえ", "meaning_id": "Hmm ya... (sedang berpikir)"}, {"lesson": 11, "kana": "ドラゴンボール", "meaning_id": "Dragon Ball"}, {"lesson": 11, "kana": "サッカー", "meaning_id": "Sepak bola"}, {"lesson": 11, "kana": "ラグビー", "meaning_id": "Rugbi"}, {"lesson": 11, "kana": "バドミントン", "meaning_id": "Bulu tangkis"}, {"lesson": 11, "kana": "たっきゅう", "meaning_id": "Tenis meja"}, {"lesson": 11, "kana": "ミステリー", "meaning_id": "Misteri"}, {"lesson": 11, "kana": "ファンタジー", "meaning_id": "Fantasi"}, {"lesson": 11, "kana": "むらかみはるき", "meaning_id": "Haruki Murakami"}, {"lesson": 11, "kana": "なつめそうせき", "meaning_id": "Natsume Soseki"}, {"lesson": 11, "kana": "れんあいえいが", "meaning_id": "Film romantis"}, {"lesson": 11, "kana": "アクションえいが", "meaning_id": "Film aksi / laga"}, {"lesson": 11, "kana": "エスエフ", "meaning_id": "Fiksi ilmiah (Sci-Fi)"}, {"lesson": 11, "kana": "ホラー", "meaning_id": "Horor"}, {"lesson": 11, "kana": "ハリー・ポッター", "meaning_id": "Harry Potter"}, {"lesson": 11, "kana": "スターウォーズ", "meaning_id": "Star Wars"}, {"lesson": 11, "kana": "ロック", "meaning_id": "Musik rock"}, {"lesson": 11, "kana": "ジャズ", "meaning_id": "Musik jazz"}, {"lesson": 11, "kana": "クラシック", "meaning_id": "Musik klasik"}, {"lesson": 11, "kana": "クイーン", "meaning_id": "Queen"}, {"lesson": 11, "kana": "ショパン", "meaning_id": "Chopin"}, {"lesson": 11, "kana": "きく／ききます", "meaning_id": "Mendengarkan"}, {"lesson": 11, "kana": "ほん", "meaning_id": "Buku"}, {"lesson": 11, "kana": "よむ／よみます", "meaning_id": "Membaca"}, {"lesson": 11, "kana": "テレビ", "meaning_id": "Televisi"}, {"lesson": 11, "kana": "みる／みます", "meaning_id": "Menonton / melihat"}, {"lesson": 11, "kana": "する／します", "meaning_id": "Melakukan"}, {"lesson": 11, "kana": "そうじ", "meaning_id": "Membersihkan / bersih-bersih"}, {"lesson": 11, "kana": "せんたく", "meaning_id": "Mencuci baju"}, {"lesson": 11, "kana": "さんぽ", "meaning_id": "Jalan-jalan santai"}, {"lesson": 11, "kana": "やすみのひ", "meaning_id": "Hari libur"}, {"lesson": 11, "kana": "いつも", "meaning_id": "Selalu"}, {"lesson": 11, "kana": "たいてい", "meaning_id": "Biasanya"}, {"lesson": 11, "kana": "よく", "meaning_id": "Sering"}, {"lesson": 11, "kana": "ときどき", "meaning_id": "Kadang-kadang"}, {"lesson": 11, "kana": "あまり", "meaning_id": "Jarang / tidak terlalu"}, {"lesson": 11, "kana": "ぜんぜん", "meaning_id": "Sama sekali (tidak)"}, {"lesson": 11, "kana": "テニス", "meaning_id": "Tenis"}, {"lesson": 11, "kana": "パチンコ", "meaning_id": "Pachinko"}, {"lesson": 11, "kana": "そと", "meaning_id": "Di luar"}, {"lesson": 11, "kana": "ひとりで", "meaning_id": "Sendirian"}, {"lesson": 11, "kana": "～かなあ", "meaning_id": "Ya... kira-kira ~ (bergumam)"}, {"lesson": 11, "kana": "えらいですね", "meaning_id": "Hebat / rajin sekali ya"}, {"lesson": 11, "kana": "ショッピング", "meaning_id": "Belanja"}, {"lesson": 11, "kana": "ファッション", "meaning_id": "Mode / fesyen"}, {"lesson": 11, "kana": "とうこう", "meaning_id": "Postingan / unggahan"}, {"lesson": 11, "kana": "フォロワー", "meaning_id": "Pengikut (follower)"}, {"lesson": 11, "kana": "フォローちゅう", "meaning_id": "Mengikuti (following)"}, {"lesson": 11, "kana": "ぼしゅうちゅう", "meaning_id": "Sedang mencari / membuka"}, {"lesson": 12, "kana": "なつまつり", "meaning_id": "Festival musim panas"}, {"lesson": 12, "kana": "かいじょう", "meaning_id": "Lokasi acara / venue"}, {"lesson": 12, "kana": "イベント", "meaning_id": "Acara / event"}, {"lesson": 12, "kana": "ひろば", "meaning_id": "Alun-alun / lapangan terbuka"}, {"lesson": 12, "kana": "たべもの／たべもの", "meaning_id": "Makanan"}, {"lesson": 12, "kana": "のみもの／のみもの", "meaning_id": "Minuman"}, {"lesson": 12, "kana": "ステージ", "meaning_id": "Panggung / pertunjukan"}, {"lesson": 12, "kana": "えんにち", "meaning_id": "Hari festival"}, {"lesson": 12, "kana": "ぶんかセンター", "meaning_id": "Pusat kebudayaan"}, {"lesson": 12, "kana": "やがい", "meaning_id": "Luar ruangan (outdoor)"}, {"lesson": 12, "kana": "にゅうじょうりょう", "meaning_id": "Biaya masuk"}, {"lesson": 12, "kana": "ばしょ", "meaning_id": "Tempat"}, {"lesson": 12, "kana": "ホール", "meaning_id": "Aula / gedung pertunjukan"}, {"lesson": 12, "kana": "えいがじょうえいかい", "meaning_id": "Pemutaran film"}, {"lesson": 12, "kana": "プログラム", "meaning_id": "Program / jadwal acara"}, {"lesson": 12, "kana": "じょうえいさくひん", "meaning_id": "Film yang ditayangkan"}, {"lesson": 12, "kana": "おといあわせ", "meaning_id": "Pertanyaan / kontak informasi"}, {"lesson": 12, "kana": "たのしもう！", "meaning_id": "Ayo bersenang-senang!"}, {"lesson": 12, "kana": "こうりゅう", "meaning_id": "Pertukaran / interaksi"}, {"lesson": 12, "kana": "バーベキュー", "meaning_id": "Barbeku (BBQ)"}, {"lesson": 12, "kana": "にちじ", "meaning_id": "Tanggal dan waktu"}, {"lesson": 12, "kana": "ちゅうしゃじょう", "meaning_id": "Tempat parkir"}, {"lesson": 12, "kana": "あおぞら", "meaning_id": "Langit biru"}, {"lesson": 12, "kana": "といあわせさき", "meaning_id": "Kontak tujuan (informasi)"}, {"lesson": 12, "kana": "フェスティバル", "meaning_id": "Festival"}, {"lesson": 12, "kana": "にゅうじょうむりょう", "meaning_id": "Masuk gratis"}, {"lesson": 12, "kana": "いちがつ", "meaning_id": "Januari"}, {"lesson": 12, "kana": "にがつ", "meaning_id": "Februari"}, {"lesson": 12, "kana": "さんがつ", "meaning_id": "Maret"}, {"lesson": 12, "kana": "しがつ", "meaning_id": "April"}, {"lesson": 12, "kana": "ごがつ", "meaning_id": "Mei"}, {"lesson": 12, "kana": "ろくがつ", "meaning_id": "Juni"}, {"lesson": 12, "kana": "しちがつ", "meaning_id": "Juli"}, {"lesson": 12, "kana": "はちがつ", "meaning_id": "Agustus"}, {"lesson": 12, "kana": "くがつ", "meaning_id": "September"}, {"lesson": 12, "kana": "じゅうがつ", "meaning_id": "Oktober"}, {"lesson": 12, "kana": "じゅういちがつ", "meaning_id": "November"}, {"lesson": 12, "kana": "じゅうにがつ", "meaning_id": "Desember"}, {"lesson": 12, "kana": "なんがつ", "meaning_id": "Bulan apa"}, {"lesson": 12, "kana": "なんにち", "meaning_id": "Tanggal berapa"}, {"lesson": 12, "kana": "きょう", "meaning_id": "Hari ini"}, {"lesson": 12, "kana": "あした", "meaning_id": "Besok"}, {"lesson": 12, "kana": "あさって", "meaning_id": "Lusa"}, {"lesson": 12, "kana": "こんしゅう", "meaning_id": "Minggu ini"}, {"lesson": 12, "kana": "らいしゅう", "meaning_id": "Minggu depan"}, {"lesson": 12, "kana": "パーティー", "meaning_id": "Pesta"}, {"lesson": 12, "kana": "からて", "meaning_id": "Karate"}, {"lesson": 12, "kana": "しあい", "meaning_id": "Pertandingan"}, {"lesson": 12, "kana": "もちろん", "meaning_id": "Tentu saja"}, {"lesson": 12, "kana": "たのしみですね", "meaning_id": "Menyenangkan ya / saya tunggu-tunggu"}, {"lesson": 12, "kana": "そうですね", "meaning_id": "Benar juga / saya setuju"}, {"lesson": 12, "kana": "まだわかりません", "meaning_id": "Belum tahu"}, {"lesson": 12, "kana": "ざんねんです", "meaning_id": "Sayang sekali"}, {"lesson": 12, "kana": "やきにく", "meaning_id": "Yakiniku (daging panggang Jepang)"}, {"lesson": 12, "kana": "ハイキング", "meaning_id": "Mendaki / jalan alam (hiking)"}, {"lesson": 12, "kana": "のみかい", "meaning_id": "Acara minum bersama"}, {"lesson": 12, "kana": "いっしょに", "meaning_id": "Bersama-sama"}, {"lesson": 12, "kana": "こんど", "meaning_id": "Lain kali / berikutnya"}, {"lesson": 12, "kana": "こんばん", "meaning_id": "Malam ini"}, {"lesson": 12, "kana": "またこんど", "meaning_id": "Lain kali saja ya"}, {"lesson": 12, "kana": "おとこはつらいよ", "meaning_id": "Otoko wa Tsurai yo (judul film)"}, {"lesson": 12, "kana": "いいね！", "meaning_id": "Bagus ya! / mantap!"}, {"lesson": 12, "kana": "ざんねん", "meaning_id": "Sayang sekali"}, {"lesson": 12, "kana": "りょうかい", "meaning_id": "Siap / dimengerti"}, {"lesson": 12, "kana": "ぐすん", "meaning_id": "Hiks... (suara sedih/menangis)"}, {"lesson": 13, "kana": "でんしゃ／でんしゃ", "meaning_id": "Kereta api"}, {"lesson": 13, "kana": "バス", "meaning_id": "Bus"}, {"lesson": 13, "kana": "タクシー", "meaning_id": "Taksi"}, {"lesson": 13, "kana": "ちかてつ", "meaning_id": "Kereta bawah tanah (subway)"}, {"lesson": 13, "kana": "ひこうき", "meaning_id": "Pesawat terbang"}, {"lesson": 13, "kana": "ふね", "meaning_id": "Kapal laut"}, {"lesson": 13, "kana": "～にのります", "meaning_id": "Saya akan naik ~"}, {"lesson": 13, "kana": "くうこう", "meaning_id": "Bandara"}, {"lesson": 13, "kana": "しみんびょういん", "meaning_id": "Rumah sakit umum / kota"}, {"lesson": 13, "kana": "えき", "meaning_id": "Stasiun kereta"}, {"lesson": 13, "kana": "～ばんせん", "meaning_id": "Peron / jalur nomor ~"}, {"lesson": 13, "kana": "～ばんのりば", "meaning_id": "Halte / dermaga nomor ~"}, {"lesson": 13, "kana": "かいそく", "meaning_id": "Kereta ekspres / cepat"}, {"lesson": 13, "kana": "この", "meaning_id": "~ ini"}, {"lesson": 13, "kana": "はんたいがわ", "meaning_id": "Sisi seberang"}, {"lesson": 13, "kana": "なんばんせん", "meaning_id": "Peron / jalur nomor berapa"}, {"lesson": 13, "kana": "さき", "meaning_id": "Di depan / lebih jauh"}, {"lesson": 13, "kana": "とまる／とまります", "meaning_id": "Berhenti"}, {"lesson": 13, "kana": "のる／のります", "meaning_id": "Naik (kendaraan)"}, {"lesson": 13, "kana": "つぎ", "meaning_id": "Berikutnya"}, {"lesson": 13, "kana": "とまりません", "meaning_id": "Tidak berhenti di sana"}, {"lesson": 13, "kana": "のってください", "meaning_id": "Tolong naik ~"}, {"lesson": 13, "kana": "しゅうてん", "meaning_id": "Pemberhentian terakhir"}, {"lesson": 13, "kana": "でぐち／おでぐち", "meaning_id": "Pintu keluar"}, {"lesson": 13, "kana": "みぎがわ", "meaning_id": "Sisi kanan"}, {"lesson": 13, "kana": "はい、そうです", "meaning_id": "Ya, betul"}, {"lesson": 13, "kana": "～じかん", "meaning_id": "~ jam (durasi)"}, {"lesson": 13, "kana": "いちじかん", "meaning_id": "Satu jam"}, {"lesson": 13, "kana": "にじかん", "meaning_id": "Dua jam"}, {"lesson": 13, "kana": "どうやって", "meaning_id": "Dengan cara apa / naik apa"}, {"lesson": 13, "kana": "バイク", "meaning_id": "Sepeda motor"}, {"lesson": 13, "kana": "くるま", "meaning_id": "Mobil"}, {"lesson": 13, "kana": "あるいて", "meaning_id": "Berjalan kaki"}, {"lesson": 13, "kana": "かかる／かかります", "meaning_id": "Memakan waktu / biaya"}, {"lesson": 13, "kana": "あめのひ", "meaning_id": "Hari hujan"}, {"lesson": 13, "kana": "たいへんですね", "meaning_id": "Berat / repot sekali ya"}, {"lesson": 13, "kana": "のる／のります", "meaning_id": "Naik (kendaraan)"}, {"lesson": 13, "kana": "おりる／おります", "meaning_id": "Turun (dari kendaraan)"}, {"lesson": 13, "kana": "いちば", "meaning_id": "Pasar"}, {"lesson": 13, "kana": "しやくしょ", "meaning_id": "Balai kota"}, {"lesson": 13, "kana": "バスセンター", "meaning_id": "Terminal / pusat bus"}, {"lesson": 13, "kana": "ひがしぐち", "meaning_id": "Pintu Keluar Timur"}, {"lesson": 13, "kana": "にしぐち", "meaning_id": "Pintu Keluar Barat"}, {"lesson": 13, "kana": "みなみぐち", "meaning_id": "Pintu Keluar Selatan"}, {"lesson": 13, "kana": "きたぐち", "meaning_id": "Pintu Keluar Utara"}, {"lesson": 13, "kana": "かいさつ", "meaning_id": "Gerbang tiket"}, {"lesson": 13, "kana": "エスカレーター", "meaning_id": "Eskalator / tangga berjalan"}, {"lesson": 13, "kana": "エレベーター", "meaning_id": "Lift / elevator"}, {"lesson": 13, "kana": "まちあいしつ", "meaning_id": "Ruang tunggu"}, {"lesson": 13, "kana": "バスのりば", "meaning_id": "Halte bus"}, {"lesson": 13, "kana": "タクシーのりば", "meaning_id": "Pangkalan taksi"}, {"lesson": 14, "kana": "トイレ", "meaning_id": "Toilet"}, {"lesson": 14, "kana": "コインロッカー", "meaning_id": "Loker koin"}, {"lesson": 14, "kana": "じどうはんばいき", "meaning_id": "Mesin penjual otomatis"}, {"lesson": 14, "kana": "コンビニ", "meaning_id": "Minimarket (konbini)"}, {"lesson": 14, "kana": "エーティーエム", "meaning_id": "ATM"}, {"lesson": 14, "kana": "きつえんじょ", "meaning_id": "Ruang / area merokok"}, {"lesson": 14, "kana": "あちら", "meaning_id": "Di sebelah sana (sopan)"}, {"lesson": 14, "kana": "のみもの／のみもの", "meaning_id": "Minuman"}, {"lesson": 14, "kana": "あっち", "meaning_id": "Di sana (kasual)"}, {"lesson": 14, "kana": "ビル", "meaning_id": "Gedung"}, {"lesson": 14, "kana": "おく", "meaning_id": "Bagian dalam / belakang"}, {"lesson": 14, "kana": "すいません", "meaning_id": "Permisi / maaf (kasual)"}, {"lesson": 14, "kana": "うえ／～（の）うえ", "meaning_id": "Atas / di atas ~"}, {"lesson": 14, "kana": "した／～（の）した", "meaning_id": "Bawah / di bawah ~"}, {"lesson": 14, "kana": "まえ", "meaning_id": "Depan / di depan"}, {"lesson": 14, "kana": "うしろ", "meaning_id": "Belakang / di belakang"}, {"lesson": 14, "kana": "なか", "meaning_id": "Dalam"}, {"lesson": 14, "kana": "よこ", "meaning_id": "Samping"}, {"lesson": 14, "kana": "エスカレーター", "meaning_id": "Eskalator / tangga berjalan"}, {"lesson": 14, "kana": "かいさつ", "meaning_id": "Gerbang tiket"}, {"lesson": 14, "kana": "インフォメーション", "meaning_id": "Meja informasi"}, {"lesson": 14, "kana": "そっち", "meaning_id": "Di situ (kasual)"}, {"lesson": 14, "kana": "すぐ", "meaning_id": "Segera / langsung"}, {"lesson": 14, "kana": "わかった", "meaning_id": "Oke, mengerti (kasual)"}, {"lesson": 14, "kana": "まっててください", "meaning_id": "Tolong tunggu di sana"}, {"lesson": 14, "kana": "ふるい", "meaning_id": "Lama / tua"}, {"lesson": 14, "kana": "あたらしい", "meaning_id": "Baru"}, {"lesson": 14, "kana": "おおきい", "meaning_id": "Besar"}, {"lesson": 14, "kana": "おおきな", "meaning_id": "Besar (di depan kata benda)"}, {"lesson": 14, "kana": "ちいさい", "meaning_id": "Kecil"}, {"lesson": 14, "kana": "ちいさな", "meaning_id": "Kecil (di depan kata benda)"}, {"lesson": 14, "kana": "たかい", "meaning_id": "Tinggi"}, {"lesson": 14, "kana": "ひくい", "meaning_id": "Rendah"}, {"lesson": 14, "kana": "にぎやか（な）", "meaning_id": "Ramai / meriah"}, {"lesson": 14, "kana": "しずか（な）", "meaning_id": "Tenang / sepi"}, {"lesson": 14, "kana": "ひろい", "meaning_id": "Luas"}, {"lesson": 14, "kana": "せまい", "meaning_id": "Sempit"}, {"lesson": 14, "kana": "きれい（な）", "meaning_id": "Bersih / rapi / cantik"}, {"lesson": 14, "kana": "きたない", "meaning_id": "Kotor"}, {"lesson": 14, "kana": "しょうてんがい", "meaning_id": "Kawasan / jalan pertokoan"}, {"lesson": 14, "kana": "おてら", "meaning_id": "Kuil Buddha"}, {"lesson": 14, "kana": "やきゅうじょう", "meaning_id": "Lapangan bisbol"}, {"lesson": 14, "kana": "こうえん", "meaning_id": "Taman"}, {"lesson": 14, "kana": "かわ", "meaning_id": "Sungai"}, {"lesson": 14, "kana": "とおり", "meaning_id": "Jalan raya"}, {"lesson": 14, "kana": "ゆうめい（な）", "meaning_id": "Terkenal"}, {"lesson": 14, "kana": "あれ", "meaning_id": "Itu (jauh)"}, {"lesson": 14, "kana": "たてもの／たてもの", "meaning_id": "Bangunan"}, {"lesson": 14, "kana": "たくさん", "meaning_id": "Banyak"}, {"lesson": 14, "kana": "みて", "meaning_id": "Lihat itu!"}, {"lesson": 14, "kana": "そうだね", "meaning_id": "Iya ya / setuju (kasual)"}, {"lesson": 14, "kana": "きけん", "meaning_id": "Bahaya"}, {"lesson": 14, "kana": "ちゅうい", "meaning_id": "Perhatian / hati-hati"}, {"lesson": 14, "kana": "つうこうどめ", "meaning_id": "Jalan ditutup"}, {"lesson": 14, "kana": "こうじちゅう", "meaning_id": "Sedang dalam perbaikan / konstruksi"}, {"lesson": 14, "kana": "たばこ", "meaning_id": "Rokok"}, {"lesson": 14, "kana": "ぎんこう", "meaning_id": "Bank"}, {"lesson": 14, "kana": "さけ", "meaning_id": "Minuman beralkohol / sake"}, {"lesson": 14, "kana": "ていきゅうび", "meaning_id": "Hari libur rutin toko"}, {"lesson": 14, "kana": "じゅんびちゅう", "meaning_id": "Sedang persiapan / segera buka"}, {"lesson": 14, "kana": "えいぎょうちゅう", "meaning_id": "Sedang buka / beroperasi"}, {"lesson": 14, "kana": "さい（じつ）", "meaning_id": "Hari libur nasional"}, {"lesson": 14, "kana": "しゅく（じつ）", "meaning_id": "Hari libur nasional"}, {"lesson": 14, "kana": "えいぎょうじかん", "meaning_id": "Jam operasional"}, {"lesson": 14, "kana": "ランチ", "meaning_id": "Makan siang"}, {"lesson": 14, "kana": "ディナー", "meaning_id": "Makan malam"}, {"lesson": 14, "kana": "うけつけじかん", "meaning_id": "Jam layanan / pendaftaran"}, {"lesson": 14, "kana": "やすみ", "meaning_id": "Tutup / libur"}, {"lesson": 15, "kana": "コンビニ", "meaning_id": "Minimarket (konbini)"}, {"lesson": 15, "kana": "スーパー", "meaning_id": "Supermarket"}, {"lesson": 15, "kana": "ドラッグストア", "meaning_id": "Apotek / toko obat & harian"}, {"lesson": 15, "kana": "ショッピングセンター", "meaning_id": "Pusat perbelanjaan"}, {"lesson": 15, "kana": "ショッピングモール", "meaning_id": "Mal perbelanjaan"}, {"lesson": 15, "kana": "ホームセンター", "meaning_id": "Toko perlengkapan rumah & pertukangan"}, {"lesson": 15, "kana": "デパート", "meaning_id": "Department store / toserba"}, {"lesson": 15, "kana": "でんち／でんち", "meaning_id": "Baterai"}, {"lesson": 15, "kana": "せんたくばさみ", "meaning_id": "Jepitan jemuran"}, {"lesson": 15, "kana": "ゆかた", "meaning_id": "Yukata (kimono musim panas)"}, {"lesson": 15, "kana": "かいちゅうでんとう", "meaning_id": "Senter"}, {"lesson": 15, "kana": "ココナッツミルク", "meaning_id": "Santan kelapa"}, {"lesson": 15, "kana": "ほしい", "meaning_id": "Ingin"}, {"lesson": 15, "kana": "えきまえ／えきまえ", "meaning_id": "Di depan stasiun"}, {"lesson": 15, "kana": "みせ／おみせ", "meaning_id": "Toko"}, {"lesson": 15, "kana": "～とか", "meaning_id": "Misalnya ~ / dan lain-lain"}, {"lesson": 15, "kana": "どこでかえますか？", "meaning_id": "Di mana bisa membeli ini?"}, {"lesson": 15, "kana": "しょうゆ", "meaning_id": "Kecap asin Jepang (shoyu)"}, {"lesson": 15, "kana": "スカート", "meaning_id": "Rok"}, {"lesson": 15, "kana": "けいこうとう", "meaning_id": "Lampu neon"}, {"lesson": 15, "kana": "ダンベル", "meaning_id": "Barbel / dumbel"}, {"lesson": 15, "kana": "くらし", "meaning_id": "Rumah tangga / kehidupan sehari-hari"}, {"lesson": 15, "kana": "フロア", "meaning_id": "Lantai (gedung/mal)"}, {"lesson": 15, "kana": "ふく", "meaning_id": "Pakaian / baju"}, {"lesson": 15, "kana": "メンズ", "meaning_id": "Pria (pakaian)"}, {"lesson": 15, "kana": "しんし", "meaning_id": "Pria"}, {"lesson": 15, "kana": "レディース", "meaning_id": "Wanita (pakaian)"}, {"lesson": 15, "kana": "ふじん", "meaning_id": "Wanita"}, {"lesson": 15, "kana": "しょくひん", "meaning_id": "Makanan / bahan pangan"}, {"lesson": 15, "kana": "せいかつようひん", "meaning_id": "Kebutuhan sehari-hari"}, {"lesson": 15, "kana": "かでん", "meaning_id": "Peralatan elektronik rumah tangga"}, {"lesson": 15, "kana": "かぐ", "meaning_id": "Perabot / furnitur"}, {"lesson": 15, "kana": "インテリア", "meaning_id": "Interior / dekorasi rumah"}, {"lesson": 15, "kana": "おもちゃ", "meaning_id": "Mainan"}, {"lesson": 15, "kana": "ぶんぼうぐ", "meaning_id": "Alat tulis"}, {"lesson": 15, "kana": "ざっか", "meaning_id": "Pernak-pernik / barang serba ada"}, {"lesson": 15, "kana": "はだぎ", "meaning_id": "Pakaian dalam"}, {"lesson": 15, "kana": "くつ", "meaning_id": "Sepatu"}, {"lesson": 15, "kana": "バッグ", "meaning_id": "Tas"}, {"lesson": 15, "kana": "スポーツようひん", "meaning_id": "Perlengkapan olahraga"}, {"lesson": 15, "kana": "ふくしょくざっか", "meaning_id": "Aksesori fesyen"}, {"lesson": 15, "kana": "けしょうひん", "meaning_id": "Kosmetik"}, {"lesson": 15, "kana": "しょくりょうひん", "meaning_id": "Produk makanan"}, {"lesson": 15, "kana": "さけ", "meaning_id": "Minuman beralkohol / sake"}, {"lesson": 15, "kana": "めいてん", "meaning_id": "Toko terkenal"}, {"lesson": 15, "kana": "ドライヤー", "meaning_id": "Pengering rambut (hair dryer)"}, {"lesson": 15, "kana": "カメラ", "meaning_id": "Kamera"}, {"lesson": 15, "kana": "スマホケース", "meaning_id": "Casing ponsel"}, {"lesson": 15, "kana": "えんちょうコード", "meaning_id": "Kabel sambungan / ekstensi"}, {"lesson": 15, "kana": "なんかい／なんがい", "meaning_id": "Lantai berapa"}, {"lesson": 15, "kana": "こちら", "meaning_id": "Di sini / sebelah sini"}, {"lesson": 15, "kana": "～でございます", "meaning_id": "Adalah ~ (sangat sopan)"}, {"lesson": 15, "kana": "～になります", "meaning_id": "Adalah ~ (sopan)"}, {"lesson": 15, "kana": "いっかい", "meaning_id": "Lantai 1"}, {"lesson": 15, "kana": "にかい", "meaning_id": "Lantai 2"}, {"lesson": 15, "kana": "さんかい／さんがい", "meaning_id": "Lantai 3"}, {"lesson": 15, "kana": "よんかい", "meaning_id": "Lantai 4"}, {"lesson": 15, "kana": "ごかい", "meaning_id": "Lantai 5"}, {"lesson": 15, "kana": "ろっかい", "meaning_id": "Lantai 6"}, {"lesson": 15, "kana": "ななかい", "meaning_id": "Lantai 7"}, {"lesson": 15, "kana": "はちかい／はっかい", "meaning_id": "Lantai 8"}, {"lesson": 15, "kana": "きゅうかい", "meaning_id": "Lantai 9"}, {"lesson": 15, "kana": "じゅっかい", "meaning_id": "Lantai 10"}, {"lesson": 15, "kana": "かっこいい", "meaning_id": "Keren"}, {"lesson": 15, "kana": "かわいい", "meaning_id": "Lucu / imut"}, {"lesson": 15, "kana": "たかい", "meaning_id": "Mahal"}, {"lesson": 15, "kana": "やすい", "meaning_id": "Murah"}, {"lesson": 15, "kana": "おもしろい", "meaning_id": "Menarik / lucu"}, {"lesson": 15, "kana": "きれい（な）", "meaning_id": "Cantik / indah / bersih"}, {"lesson": 15, "kana": "すてき（な）", "meaning_id": "Bagus sekali / menawan"}, {"lesson": 15, "kana": "おしゃれ（な）", "meaning_id": "Modis / bergaya"}, {"lesson": 15, "kana": "へん（な）", "meaning_id": "Aneh"}, {"lesson": 15, "kana": "バッグ", "meaning_id": "Tas"}, {"lesson": 15, "kana": "かばん", "meaning_id": "Tas"}, {"lesson": 15, "kana": "くつした", "meaning_id": "Kaus kaki"}, {"lesson": 15, "kana": "シャツ", "meaning_id": "Kemeja"}, {"lesson": 15, "kana": "ズボン／ズボン", "meaning_id": "Celana panjang"}, {"lesson": 15, "kana": "パンツ／パンツ", "meaning_id": "Celana panjang"}, {"lesson": 15, "kana": "ティーシャツ", "meaning_id": "Kaus (T-shirt)"}, {"lesson": 15, "kana": "ワンピース", "meaning_id": "Gaun / terusan"}, {"lesson": 15, "kana": "くつ", "meaning_id": "Sepatu"}, {"lesson": 15, "kana": "ネクタイ", "meaning_id": "Dasi"}, {"lesson": 15, "kana": "ぼうし", "meaning_id": "Topi"}, {"lesson": 15, "kana": "かさ", "meaning_id": "Payung"}, {"lesson": 15, "kana": "コート", "meaning_id": "Mantel / jaket panjang"}, {"lesson": 15, "kana": "それに", "meaning_id": "Selain itu / lagi pula"}, {"lesson": 15, "kana": "いりぐち", "meaning_id": "Pintu masuk"}, {"lesson": 15, "kana": "でぐち", "meaning_id": "Pintu keluar"}, {"lesson": 15, "kana": "けしょうしつ", "meaning_id": "Toilet / kamar kecil"}, {"lesson": 15, "kana": "ひじょうぐち", "meaning_id": "Pintu darurat"}, {"lesson": 15, "kana": "おきゃくさま", "meaning_id": "Pelanggan / tamu (sopan)"}, {"lesson": 15, "kana": "おす", "meaning_id": "Dorong"}, {"lesson": 15, "kana": "ひく", "meaning_id": "Tarik"}, {"lesson": 15, "kana": "ひらく", "meaning_id": "Buka"}, {"lesson": 15, "kana": "とじる", "meaning_id": "Tutup"}, {"lesson": 15, "kana": "のぼり", "meaning_id": "Naik (arah eskalator/tangga)"}, {"lesson": 15, "kana": "くだり", "meaning_id": "Turun (arah eskalator/tangga)"}, {"lesson": 16, "kana": "ひゃく", "meaning_id": "Seratus (100)"}, {"lesson": 16, "kana": "にひゃく", "meaning_id": "Dua ratus (200)"}, {"lesson": 16, "kana": "さんびゃく", "meaning_id": "Tiga ratus (300)"}, {"lesson": 16, "kana": "よんひゃく", "meaning_id": "Empat ratus (400)"}, {"lesson": 16, "kana": "ごひゃく", "meaning_id": "Lima ratus (500)"}, {"lesson": 16, "kana": "ろっぴゃく", "meaning_id": "Enam ratus (600)"}, {"lesson": 16, "kana": "ななひゃく", "meaning_id": "Tujuh ratus (700)"}, {"lesson": 16, "kana": "はっぴゃく", "meaning_id": "Delapan ratus (800)"}, {"lesson": 16, "kana": "きゅうひゃく", "meaning_id": "Sembilan ratus (900)"}, {"lesson": 16, "kana": "せん", "meaning_id": "Seribu (1.000)"}, {"lesson": 16, "kana": "にせん", "meaning_id": "Dua ribu (2.000)"}, {"lesson": 16, "kana": "さんぜん", "meaning_id": "Tiga ribu (3.000)"}, {"lesson": 16, "kana": "よんせん", "meaning_id": "Empat ribu (4.000)"}, {"lesson": 16, "kana": "ごせん", "meaning_id": "Lima ribu (5.000)"}, {"lesson": 16, "kana": "ろくせん", "meaning_id": "Enam ribu (6.000)"}, {"lesson": 16, "kana": "ななせん", "meaning_id": "Tujuh ribu (7.000)"}, {"lesson": 16, "kana": "はっせん", "meaning_id": "Delapan ribu (8.000)"}, {"lesson": 16, "kana": "きゅうせん", "meaning_id": "Sembilan ribu (9.000)"}, {"lesson": 16, "kana": "いちまん", "meaning_id": "Sepuluh ribu (10.000)"}, {"lesson": 16, "kana": "いくら", "meaning_id": "Berapa harganya"}, {"lesson": 16, "kana": "カレンダー", "meaning_id": "Kalender"}, {"lesson": 16, "kana": "おかし", "meaning_id": "Camilan / kue manis"}, {"lesson": 16, "kana": "まねきねこ", "meaning_id": "Patung kucing keberuntungan (maneki-neko)"}, {"lesson": 16, "kana": "ティーシャツ", "meaning_id": "Kaus (T-shirt)"}, {"lesson": 16, "kana": "その", "meaning_id": "~ itu (dekat lawan bicara)"}, {"lesson": 16, "kana": "それ", "meaning_id": "Itu (dekat lawan bicara)"}, {"lesson": 16, "kana": "この", "meaning_id": "~ ini (dekat pembicara)"}, {"lesson": 16, "kana": "これ", "meaning_id": "Ini (dekat pembicara)"}, {"lesson": 16, "kana": "あの", "meaning_id": "~ itu (jauh dari keduanya)"}, {"lesson": 16, "kana": "あれ", "meaning_id": "Itu (jauh dari keduanya)"}, {"lesson": 16, "kana": "いいです", "meaning_id": "Tidak, terima kasih (menolak sopan)"}, {"lesson": 16, "kana": "たいやき", "meaning_id": "Taiyaki (kue bentuk ikan)"}, {"lesson": 16, "kana": "コロッケ／コロッケ", "meaning_id": "Kroket Jepang (korokke)"}, {"lesson": 16, "kana": "シュウマイ", "meaning_id": "Siomay / shumai"}, {"lesson": 16, "kana": "ひきにく", "meaning_id": "Daging cincang"}, {"lesson": 16, "kana": "チョコレートケーキ", "meaning_id": "Kue cokelat"}, {"lesson": 16, "kana": "チーズケーキ", "meaning_id": "Kue keju"}, {"lesson": 16, "kana": "こんぶ", "meaning_id": "Rumput laut (kombu)"}, {"lesson": 16, "kana": "たらこ", "meaning_id": "Telur ikan kod (tarako)"}, {"lesson": 16, "kana": "うめ", "meaning_id": "Acar plum (ume)"}, {"lesson": 16, "kana": "～グラム", "meaning_id": "~ gram"}, {"lesson": 16, "kana": "～ずつ", "meaning_id": "Masing-masing ~"}, {"lesson": 16, "kana": "かしこまりました", "meaning_id": "Baik, saya mengerti (sangat sopan)"}, {"lesson": 16, "kana": "なんこ", "meaning_id": "Berapa buah"}, {"lesson": 16, "kana": "ふくろ", "meaning_id": "Kantong / tas belanja"}, {"lesson": 16, "kana": "スイカ", "meaning_id": "Suica (kartu prabayar)"}, {"lesson": 16, "kana": "～は、どうしますか？", "meaning_id": "Lalu bagaimana dengan ~?"}, {"lesson": 16, "kana": "だいじょうぶです", "meaning_id": "Tidak apa-apa / tidak usah"}, {"lesson": 16, "kana": "～でおねがいします", "meaning_id": "Pakai ~, tolong"}, {"lesson": 16, "kana": "タッチしてください", "meaning_id": "Silakan tempelkan kartunya"}, {"lesson": 16, "kana": "ありがとうございました", "meaning_id": "Terima kasih banyak"}, {"lesson": 16, "kana": "こちら", "meaning_id": "Yang ini / sebelah sini (sopan)"}, {"lesson": 16, "kana": "おつぎのかた", "meaning_id": "Pengunjung berikutnya, silakan"}, {"lesson": 16, "kana": "おつけしますか？", "meaning_id": "Apakah mau saya sertakan ~?"}, {"lesson": 16, "kana": "おはし", "meaning_id": "Sumpit"}, {"lesson": 16, "kana": "フォーク", "meaning_id": "Garpu"}, {"lesson": 16, "kana": "ストロー", "meaning_id": "Sedotan"}, {"lesson": 16, "kana": "クレジットカード", "meaning_id": "Kartu kredit"}, {"lesson": 16, "kana": "エディー", "meaning_id": "Edy (uang elektronik)"}, {"lesson": 16, "kana": "ペイペイ", "meaning_id": "PayPay (pembayaran QR)"}, {"lesson": 16, "kana": "ひょうじかかくより", "meaning_id": "Dari harga yang tertera"}, {"lesson": 16, "kana": "わかどり", "meaning_id": "Ayam muda"}, {"lesson": 16, "kana": "ぜいこみ", "meaning_id": "Termasuk pajak"}, {"lesson": 16, "kana": "ぜんぴん", "meaning_id": "Semua barang"}, {"lesson": 16, "kana": "ひとりぐらし", "meaning_id": "Tinggal sendiri"}, {"lesson": 16, "kana": "おうえん", "meaning_id": "Dukungan"}, {"lesson": 16, "kana": "セール", "meaning_id": "Obral / diskon"}, {"lesson": 16, "kana": "こがた", "meaning_id": "Ukuran kecil / ringkas"}, {"lesson": 16, "kana": "さらに", "meaning_id": "Lebih lanjut / tambahan"}, {"lesson": 16, "kana": "ポイントサービス", "meaning_id": "Layanan poin hadiah"}, {"lesson": 16, "kana": "いちごショートケーキ", "meaning_id": "Kue bolu stroberi"}, {"lesson": 16, "kana": "ほんじつ", "meaning_id": "Hari ini (resmi)"}, {"lesson": 16, "kana": "ねさげかかく", "meaning_id": "Harga diskon / turun harga"}, {"lesson": 16, "kana": "ぜいぬき", "meaning_id": "Belum termasuk pajak"}, {"lesson": 16, "kana": "はんがく", "meaning_id": "Setengah harga"}, {"lesson": 16, "kana": "レジにて", "meaning_id": "Di kasir"}, {"lesson": 16, "kana": "ワゴン", "meaning_id": "Keranjang obral / troli"}, {"lesson": 16, "kana": "しょうひん", "meaning_id": "Produk / barang dagangan"}, {"lesson": 17, "kana": "やすみ", "meaning_id": "Hari libur"}, {"lesson": 17, "kana": "ふく", "meaning_id": "Pakaian / baju"}, {"lesson": 17, "kana": "かう／かいます", "meaning_id": "Membeli"}, {"lesson": 17, "kana": "かぞく", "meaning_id": "Keluarga"}, {"lesson": 17, "kana": "はなす／はなします", "meaning_id": "Berbicara"}, {"lesson": 17, "kana": "コンサート", "meaning_id": "Konser"}, {"lesson": 17, "kana": "ねる／ねます", "meaning_id": "Tidur"}, {"lesson": 17, "kana": "ジム", "meaning_id": "Pusat kebugaran (gym)"}, {"lesson": 17, "kana": "しゅうまつ", "meaning_id": "Akhir pekan"}, {"lesson": 17, "kana": "オーケストラ", "meaning_id": "Orkestra"}, {"lesson": 17, "kana": "きのう／きのう", "meaning_id": "Kemarin"}, {"lesson": 17, "kana": "どにち", "meaning_id": "Sabtu dan Minggu"}, {"lesson": 17, "kana": "なにも", "meaning_id": "Tidak apa-apa / sama sekali tidak"}, {"lesson": 17, "kana": "ネットで", "meaning_id": "Secara daring / lewat internet"}, {"lesson": 17, "kana": "べんきょう", "meaning_id": "Belajar"}, {"lesson": 17, "kana": "せんたく", "meaning_id": "Mencuci baju"}, {"lesson": 17, "kana": "そうじ", "meaning_id": "Membersihkan / bersih-bersih"}, {"lesson": 17, "kana": "たのしい", "meaning_id": "Menyenangkan"}, {"lesson": 17, "kana": "おもしろい", "meaning_id": "Menarik / seru"}, {"lesson": 17, "kana": "いい", "meaning_id": "Bagus / baik"}, {"lesson": 17, "kana": "まあまあ（な）", "meaning_id": "Lumayan / biasa saja"}, {"lesson": 17, "kana": "たいへん（な）", "meaning_id": "Berat / melelahkan"}, {"lesson": 17, "kana": "いちにちじゅう", "meaning_id": "Sepanjang hari"}, {"lesson": 17, "kana": "どこにも", "meaning_id": "Tidak ke mana-mana"}, {"lesson": 17, "kana": "よかった（です）", "meaning_id": "Bagus / menyenangkan (lampau)"}, {"lesson": 17, "kana": "ゴジラ", "meaning_id": "Godzilla"}, {"lesson": 17, "kana": "すばらしい", "meaning_id": "Luar biasa"}, {"lesson": 17, "kana": "つまらない", "meaning_id": "Membosankan"}, {"lesson": 17, "kana": "いまいち（な）", "meaning_id": "Kurang bagus"}, {"lesson": 17, "kana": "かぞくで", "meaning_id": "Bersama keluarga"}, {"lesson": 17, "kana": "すいぞくかん", "meaning_id": "Akuarium"}, {"lesson": 17, "kana": "ペンギン", "meaning_id": "Penguin"}, {"lesson": 17, "kana": "そして", "meaning_id": "Lalu / kemudian"}, {"lesson": 17, "kana": "クラゲ", "meaning_id": "Ubur-ubur"}, {"lesson": 17, "kana": "きもちいい", "meaning_id": "Segar / nyaman"}, {"lesson": 17, "kana": "コスモス", "meaning_id": "Bunga kosmos"}, {"lesson": 17, "kana": "はな", "meaning_id": "Bunga"}, {"lesson": 17, "kana": "きもちよかった（です）", "meaning_id": "Terasa segar / nyaman (lampau)"}, {"lesson": 17, "kana": "おおい", "meaning_id": "Banyak"}, {"lesson": 17, "kana": "まだまだ", "meaning_id": "Masih / masih jauh"}, {"lesson": 17, "kana": "げんき（な）", "meaning_id": "Sehat / bersemangat"}, {"lesson": 17, "kana": "おいわい", "meaning_id": "Perayaan"}, {"lesson": 17, "kana": "すしや", "meaning_id": "Restoran sushi"}, {"lesson": 17, "kana": "ふたりで", "meaning_id": "Berdua"}, {"lesson": 17, "kana": "おいしい／おいしい", "meaning_id": "Enak / lezat"}, {"lesson": 17, "kana": "チケット／チケット", "meaning_id": "Tiket"}, {"lesson": 17, "kana": "おとな／だいにん", "meaning_id": "Dewasa"}, {"lesson": 17, "kana": "こうこうせい", "meaning_id": "Siswa SMA"}, {"lesson": 17, "kana": "しょうちゅうがくせい", "meaning_id": "Siswa SD & SMP"}, {"lesson": 17, "kana": "はつばいちゅう", "meaning_id": "Sedang dijual"}, {"lesson": 17, "kana": "にゅうかんけん", "meaning_id": "Tiket masuk"}, {"lesson": 17, "kana": "いっぱん", "meaning_id": "Umum"}, {"lesson": 17, "kana": "だいがくせい", "meaning_id": "Mahasiswa"}, {"lesson": 17, "kana": "ちゅうにん", "meaning_id": "Pelajar / tarif menengah"}, {"lesson": 17, "kana": "しょうにん", "meaning_id": "Anak-anak"}, {"lesson": 17, "kana": "りょうきん", "meaning_id": "Biaya / tarif"}, {"lesson": 17, "kana": "こそうゆ", "meaning_id": "Pemandian umum Kosoyu"}, {"lesson": 17, "kana": "えいぎょうじかん", "meaning_id": "Jam operasional"}, {"lesson": 17, "kana": "きゅうぎょうび", "meaning_id": "Hari tutup"}, {"lesson": 17, "kana": "にゅうよく", "meaning_id": "Mandi / berendam"}, {"lesson": 17, "kana": "まいつき", "meaning_id": "Setiap bulan"}, {"lesson": 17, "kana": "しょうご", "meaning_id": "Tengah hari (jam 12 siang)"}, {"lesson": 17, "kana": "たべほうだい", "meaning_id": "Makan sepuasnya"}, {"lesson": 17, "kana": "のみほうだい", "meaning_id": "Minum sepuasnya"}, {"lesson": 17, "kana": "おひとりさま", "meaning_id": "Satu orang (tarif per orang)"}, {"lesson": 17, "kana": "プラス", "meaning_id": "Ditambah / plus"}, {"lesson": 17, "kana": "ぜんぴん", "meaning_id": "Semua barang / menu"}, {"lesson": 17, "kana": "パック", "meaning_id": "Paket"}, {"lesson": 17, "kana": "ブース／ブース", "meaning_id": "Bilik / stan"}, {"lesson": 17, "kana": "こしつ", "meaning_id": "Ruang privat"}, {"lesson": 17, "kana": "りょうきんシステム", "meaning_id": "Sistem tarif"}, {"lesson": 17, "kana": "きほんりょうきん", "meaning_id": "Tarif dasar"}, {"lesson": 17, "kana": "えんちょうりょうきん", "meaning_id": "Biaya perpanjangan"}, {"lesson": 17, "kana": "いつでも／いつでも", "meaning_id": "Kapan saja"}, {"lesson": 17, "kana": "ナイト", "meaning_id": "Malam (tarif malam)"}, {"lesson": 17, "kana": "かぎつき", "meaning_id": "Dengan kunci"}, {"lesson": 17, "kana": "せき", "meaning_id": "Tempat duduk"}, {"lesson": 17, "kana": "かんぜん（な）", "meaning_id": "Sepenuhnya / komplet"}, {"lesson": 17, "kana": "つく／つきます", "meaning_id": "Tiba / sampai"}, {"lesson": 17, "kana": "はじめて", "meaning_id": "Pertama kali"}, {"lesson": 17, "kana": "また", "meaning_id": "Lagi"}, {"lesson": 17, "kana": "つきました", "meaning_id": "Saya sudah sampai"}, {"lesson": 18, "kana": "ともだち", "meaning_id": "Teman"}, {"lesson": 18, "kana": "あう／あいます", "meaning_id": "Bertemu"}, {"lesson": 18, "kana": "いく／いきます", "meaning_id": "Pergi"}, {"lesson": 18, "kana": "すいはんき", "meaning_id": "Penanak nasi (rice cooker)"}, {"lesson": 18, "kana": "かう／かいます", "meaning_id": "Membeli"}, {"lesson": 18, "kana": "うち", "meaning_id": "Rumah"}, {"lesson": 18, "kana": "もうすぐ", "meaning_id": "Sebentar lagi / hampir"}, {"lesson": 18, "kana": "なつやすみ", "meaning_id": "Liburan musim panas"}, {"lesson": 18, "kana": "ひろしま", "meaning_id": "Hiroshima"}, {"lesson": 18, "kana": "れんきゅう", "meaning_id": "Libur panjang"}, {"lesson": 18, "kana": "どこか", "meaning_id": "Suatu tempat / mana saja"}, {"lesson": 18, "kana": "ゴールデンウィーク", "meaning_id": "Golden Week"}, {"lesson": 18, "kana": "よてい", "meaning_id": "Rencana / jadwal"}, {"lesson": 18, "kana": "いけぶくろ", "meaning_id": "Ikebukuro"}, {"lesson": 18, "kana": "ディズニーランド", "meaning_id": "Disneyland"}, {"lesson": 18, "kana": "ふじさん", "meaning_id": "Gunung Fuji"}, {"lesson": 18, "kana": "のぼる／のぼります", "meaning_id": "Mendaki"}, {"lesson": 18, "kana": "きょうと", "meaning_id": "Kyoto"}, {"lesson": 18, "kana": "じんじゃ", "meaning_id": "Kuil Shinto"}, {"lesson": 18, "kana": "しんかんせん", "meaning_id": "Shinkansen (kereta cepat)"}, {"lesson": 18, "kana": "ゆき", "meaning_id": "Salju"}, {"lesson": 18, "kana": "みる／みます", "meaning_id": "Melihat / menonton"}, {"lesson": 18, "kana": "どらやき", "meaning_id": "Dorayaki (kue isi pasta kacang merah)"}, {"lesson": 18, "kana": "たべる／たべます", "meaning_id": "Makan"}, {"lesson": 18, "kana": "おんせん", "meaning_id": "Pemandian air panas (onsen)"}, {"lesson": 18, "kana": "はいる／はいります", "meaning_id": "Masuk / berendam"}, {"lesson": 18, "kana": "おみやげ", "meaning_id": "Oleh-oleh / suvenir"}, {"lesson": 18, "kana": "ぜひ", "meaning_id": "Sangat disarankan / harus"}, {"lesson": 18, "kana": "ほかに", "meaning_id": "Selain itu"}, {"lesson": 18, "kana": "あと", "meaning_id": "Dan / juga"}, {"lesson": 18, "kana": "どうして", "meaning_id": "Mengapa / kenapa"}, {"lesson": 18, "kana": "いって", "meaning_id": "Sebaiknya pergi ke sana"}, {"lesson": 18, "kana": "しんじゅく", "meaning_id": "Shinjuku"}, {"lesson": 18, "kana": "すがじんじゃ", "meaning_id": "Kuil Suga"}, {"lesson": 18, "kana": "きみのなは", "meaning_id": "Kimi no Na wa (Your Name)"}, {"lesson": 18, "kana": "ドラえもん", "meaning_id": "Doraemon"}, {"lesson": 18, "kana": "しゃしん", "meaning_id": "Foto"}, {"lesson": 18, "kana": "どうが", "meaning_id": "Video"}, {"lesson": 18, "kana": "ともだちをタグづけ", "meaning_id": "Menandai teman (tag)"}, {"lesson": 18, "kana": "きぶん", "meaning_id": "Perasaan / suasana hati"}, {"lesson": 18, "kana": "アクティビティ", "meaning_id": "Aktivitas"}, {"lesson": 18, "kana": "チェックイン", "meaning_id": "Check-in"}, {"lesson": 18, "kana": "それに", "meaning_id": "Selain itu / lagi pula"}, {"lesson": 18, "kana": "けしき", "meaning_id": "Pemandangan"}, {"lesson": 18, "kana": "それから", "meaning_id": "Lalu / kemudian"}, {"lesson": 18, "kana": "とり", "meaning_id": "Ayam"}, {"lesson": 18, "kana": "でも", "meaning_id": "Tetapi"}, {"lesson": 18, "kana": "べっぷおんせん", "meaning_id": "Beppu Onsen (pemandian air panas)"}];
+
+    // Register Service Worker for offline installable PWA
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Handle PWA Install Prompt (Chrome / Edge / Android)
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.classList.add('show');
+    });
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') btnInstall.classList.remove('show');
+      deferredPrompt = null;
+    });
+    window.addEventListener('appinstalled', () => {
+      btnInstall.classList.remove('show');
+    });
+
+    function kanaToRomaji(input) {
+      if (!input) return "";
+      let s = input.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      const digraphs = {
+        "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
+        "ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo",
+        "ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+        "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo",
+        "じゃ":"ja","じゅ":"ju","じょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo",
+        "ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo",
+        "てぃ":"ti","でぃ":"di","うぃ":"wi","うぇ":"we","うぉ":"wo","ちぇ":"che","しぇ":"she","じぇ":"je","つぁ":"tsa"
+      };
+      const singles = {
+        "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+        "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+        "な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+        "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo",
+        "ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"o","ん":"n",
+        "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo",
+        "だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo",
+        "ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o",
+        "ゃ":"ya","ゅ":"yu","ょ":"yo","～":"~","／":" / ","（":"(","）":")","、":", ","。":".","？":"?","！":"!","・":"·"
+      };
+      let out = "";
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (c === "っ") {
+          const r = digraphs[s.slice(i + 1, i + 3)] || singles[s[i + 1]] || "";
+          if (r && /[a-z]/i.test(r[0])) out += r[0];
+          continue;
+        }
+        if (c === "ー") {
+          const last = out[out.length - 1];
+          if (last && "aiueo".includes(last)) out += last;
+          continue;
+        }
+        const two = s.slice(i, i + 2);
+        if (digraphs[two]) { out += digraphs[two]; i++; }
+        else if (singles[c] !== undefined) { out += singles[c]; }
+        else { out += c; }
+      }
+      return out.trim();
+    }
+
+    const STORAGE_KEY = "irodori_a1_app_v1";
+    let state = { correct: 0, wrong: 0, mastered: {}, wrongList: [], showRomaji: false, lastLesson: "all" };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = { ...state, ...JSON.parse(raw) };
+    } catch (e) {}
+    const saveState = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById("saveStatus");
+      if (el) el.textContent = "Tersimpan (" + Object.keys(state.mastered).length + " dikuasai)";
+    };
+
+    let mode = "mcq";
+    let currentItem = null;
+    let answered = false;
+
+    const lessonSelect = document.getElementById("lessonSelect");
+    for (let l = 1; l <= 18; l++) {
+      const count = VOCAB.filter(v => v.lesson === l).length;
+      const opt = document.createElement("option");
+      opt.value = String(l);
+      opt.textContent = `Bab ${l} (${count} kata)`;
+      lessonSelect.appendChild(opt);
+    }
+    lessonSelect.value = state.lastLesson || "all";
+
+    const tabMcq = document.getElementById("tabMcq");
+    const tabType = document.getElementById("tabType");
+    const tabWrong = document.getElementById("tabWrong");
+    const toggleRomaji = document.getElementById("toggleRomaji");
+    const btnAudio = document.getElementById("btnAudio");
+    const btnNext = document.getElementById("btnNext");
+    const btnCheck = document.getElementById("btnCheck");
+    const btnReset = document.getElementById("btnReset");
+    const btnExport = document.getElementById("btnExport");
+    const btnImport = document.getElementById("btnImport");
+    const importFile = document.getElementById("importFile");
+    const kanaInput = document.getElementById("kanaInput");
+    const feedback = document.getElementById("feedback");
+    const promptArea = document.getElementById("promptArea");
+    const mcqArea = document.getElementById("mcqArea");
+    const typeArea = document.getElementById("typeArea");
+
+    const itemKey = item => item.lesson + "|" + item.kana;
+
+    function updateRomajiUI() {
+      toggleRomaji.textContent = state.showRomaji ? "Romaji: ON" : "Romaji: OFF";
+      toggleRomaji.classList.toggle("on", state.showRomaji);
+      const el = document.getElementById("romajiText");
+      if (el) el.classList.toggle("hidden", !state.showRomaji);
+    }
+
+    function updateStats(poolLen) {
+      document.getElementById("statCorrect").textContent = state.correct;
+      document.getElementById("statWrong").textContent = state.wrong;
+      document.getElementById("statMastered").textContent = Object.keys(state.mastered).length;
+      document.getElementById("statPool").textContent = poolLen;
+      document.getElementById("wrongTabCount").textContent = state.wrongList.length;
+    }
+
+    function getPool() {
+      const val = lessonSelect.value;
+      let pool = val === "all" ? VOCAB : VOCAB.filter(v => v.lesson === Number(val));
+      if (mode === "wrong") {
+        const wSet = new Set(state.wrongList);
+        return pool.filter(v => wSet.has(itemKey(v)));
+      }
+      return pool;
+    }
+
+    function speakJa(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.split("／")[0].replace(/[～（）？]/g, "").trim();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "ja-JP";
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setTab(newMode) {
+      mode = newMode;
+      tabMcq.classList.toggle("active", mode === "mcq");
+      tabType.classList.toggle("active", mode === "type");
+      tabWrong.classList.toggle("active", mode === "wrong");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      btnNext.classList.remove("show");
+      kanaInput.value = "";
+
+      const pool = getPool();
+      updateStats(pool.length);
+
+      if (pool.length === 0) {
+        document.getElementById("cardBadge").textContent = "Selesai";
+        promptArea.innerHTML = `<div class="empty-box">Belum ada kata yang salah di pilihan bab ini. Bagus!</div>`;
+        mcqArea.innerHTML = "";
+        mcqArea.style.display = "none";
+        typeArea.style.display = "none";
+        btnAudio.style.display = "none";
+        return;
+      }
+      btnAudio.style.display = "inline-block";
+
+      currentItem = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById("cardBadge").textContent = `Bab ${currentItem.lesson}`;
+      const romaji = kanaToRomaji(currentItem.kana);
+
+      if (mode === "type") {
+        promptArea.innerHTML = `
+          <div class="prompt-id">${currentItem.meaning_id}</div>
+          <div id="romajiText" class="prompt-romaji ${state.showRomaji ? "" : "hidden"}">${romaji}</div>
+        `;
+        mcqArea.style.display = "none";
+        typeArea.style.display = "flex";
+        kanaInput.focus();
+      } else {
+        promptArea.innerHTML = `
+          <div class="prompt-kana">${currentItem.kana}</div>
+          <div id="romajiText" class="prompt-romaji ${state.showRomaji ? "" : "hidden"}">${romaji}</div>
+        `;
+        mcqArea.style.display = "flex";
+        typeArea.style.display = "none";
+
+        const choices = [currentItem];
+        while (choices.length < 4 && choices.length < VOCAB.length) {
+          const cand = VOCAB[Math.floor(Math.random() * VOCAB.length)];
+          if (!choices.some(c => c.meaning_id === cand.meaning_id)) choices.push(cand);
+        }
+        choices.sort(() => Math.random() - 0.5);
+        mcqArea.innerHTML = "";
+        choices.forEach(ch => {
+          const b = document.createElement("button");
+          b.className = "opt";
+          b.type = "button";
+          b.textContent = ch.meaning_id;
+          b.onclick = () => handleMcq(b, ch);
+          mcqArea.appendChild(b);
+        });
+      }
+    }
+
+    function record(isOk) {
+      const k = itemKey(currentItem);
+      if (isOk) {
+        state.correct++;
+        state.mastered[k] = true;
+        state.wrongList = state.wrongList.filter(x => x !== k);
+      } else {
+        state.wrong++;
+        if (!state.wrongList.includes(k)) state.wrongList.push(k);
+      }
+      saveState();
+      updateStats(getPool().length);
+    }
+
+    function handleMcq(btn, chosen) {
+      if (answered) return;
+      answered = true;
+      const isOk = chosen.meaning_id === currentItem.meaning_id;
+      document.querySelectorAll(".opt").forEach(b => {
+        if (b.textContent === currentItem.meaning_id) b.classList.add("correct");
+      });
+      if (!isOk) btn.classList.add("wrong");
+      record(isOk);
+      feedback.textContent = isOk ? "Benar! Mantap." : `Salah. Arti: ${currentItem.meaning_id}`;
+      feedback.className = `feedback show ${isOk ? "ok" : "err"}`;
+      btnNext.classList.add("show");
+    }
+
+    function handleType() {
+      if (answered) return;
+      const ans = kanaInput.value.trim();
+      if (!ans) return;
+      answered = true;
+      const variants = currentItem.kana.split("／").map(x => x.trim());
+      const isOk = variants.includes(ans) || ans === currentItem.kana;
+      record(isOk);
+      feedback.textContent = isOk
+        ? `Benar! (${currentItem.kana})`
+        : `Salah. Jawaban: ${currentItem.kana} (${kanaToRomaji(currentItem.kana)})`;
+      feedback.className = `feedback show ${isOk ? "ok" : "err"}`;
+      btnNext.classList.add("show");
+    }
+
+    lessonSelect.onchange = () => {
+      state.lastLesson = lessonSelect.value;
+      saveState();
+      renderQuestion();
+    };
+    tabMcq.onclick = () => setTab("mcq");
+    tabType.onclick = () => setTab("type");
+    tabWrong.onclick = () => setTab("wrong");
+    toggleRomaji.onclick = () => {
+      state.showRomaji = !state.showRomaji;
+      saveState();
+      updateRomajiUI();
+    };
+    btnAudio.onclick = () => currentItem && speakJa(currentItem.kana);
+    btnNext.onclick = renderQuestion;
+    btnCheck.onclick = handleType;
+    kanaInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (answered) renderQuestion();
+        else handleType();
+      }
+    });
+
+    // Export / Import progress backup
+    btnExport.onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "progres-irodori-a1.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    btnImport.onclick = () => importFile.click();
+    importFile.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          state = { ...state, ...data };
+          saveState();
+          lessonSelect.value = state.lastLesson || "all";
+          updateRomajiUI();
+          renderQuestion();
+          alert("Progres berhasil dipulihkan!");
+        } catch (err) {
+          alert("File cadangan tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    btnReset.onclick = () => {
+      if (!confirm("Reset semua progres latihan?")) return;
+      state = { correct: 0, wrong: 0, mastered: {}, wrongList: [], showRomaji: state.showRomaji, lastLesson: lessonSelect.value };
+      saveState();
+      renderQuestion();
+    };
+
+    updateRomajiUI();
+    renderQuestion();
+  </script>
+</body>
+</html>

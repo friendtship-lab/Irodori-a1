@@ -1,0 +1,18 @@
+{
+  "name": "Irodori A1 — Latihan Kotoba",
+  "short_name": "Irodori A1",
+  "description": "Aplikasi latihan 1.107 kosakata resmi Irodori Starter (A1) Bab 1–18 dengan Romaji ON/OFF, audio ja-JP, mode ulangi salah, dan progres tersimpan offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
